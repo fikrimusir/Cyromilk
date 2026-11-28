@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CryoMilk — Hands-Free Milk Cryoscopy & Numeracy Lab</title>
+  <title>CryoMilk:Hands-Free Milk Cryoscopy &amp; Numeracy Lab</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
-  <!-- MediaPipe Hands (Pinned Stable Version — no camera_utils/drawing_utils needed) -->
+  <!-- MediaPipe Hands (Pinned Stable Version) -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 
   <script>
@@ -37,7 +37,6 @@
       color: #0F172A;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    /* Explicit visibility helper so it never conflicts with Tailwind grid/flex */
     .is-hidden {
       display: none !important;
     }
@@ -82,14 +81,17 @@
             <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CryoMilk</h1>
             <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">FSD46803</span>
           </div>
-          <p class="text-xs text-slate-500 font-medium">Detect Milk Adulteration — Hands-Free</p>
+          <p class="text-xs text-slate-500 font-medium">Detect Milk Adulteration : Hands-Free</p>
         </div>
       </div>
 
-      <!-- 4-Tab Navigation -->
+      <!-- 5-Tab Navigation -->
       <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" aria-label="Main Tabs">
         <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
           ❄️ Interactive Notes
+        </button>
+        <button type="button" data-tab="calculator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🧮 Calculator
         </button>
         <button type="button" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
           🧪 Practice Lab
@@ -119,7 +121,7 @@
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Freezing Point Depression in Milk</h2>
           <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
-            Pure cow's milk freezes below 0 °C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0 °C—making cryoscopy the gold standard for detecting milk adulteration.
+            Pure cow's milk freezes below 0 °C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0 °C—so freezing point is mainly used to detect added water.
           </p>
         </div>
       </div>
@@ -135,9 +137,9 @@
           <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
             <label for="sim-baseline" class="text-xs font-semibold text-slate-600">Pure Milk Baseline (T<sub>base</sub>):</label>
             <select id="sim-baseline" class="text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-sky-700">
-              <option value="-0.540" selected>-0.540 °C (Standard)</option>
-              <option value="-0.530">-0.530 °C</option>
-              <option value="-0.525">-0.525 °C (AOAC)</option>
+              <option value="-0.522" selected>-0.522 °C (Lecture average)</option>
+              <option value="-0.550">-0.550 °C (Lecture worked examples)</option>
+              <option value="-0.512">-0.512 °C (Least negative normal)</option>
             </select>
           </div>
         </div>
@@ -163,15 +165,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Sample Freezing Pt</p>
-                <p id="sim-fp-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">-0.540 °C</p>
+                <p id="sim-fp-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">-0.522 °C</p>
               </div>
               <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Depression (ΔT<sub>f</sub>)</p>
-                <p id="sim-dtf-val" class="font-mono text-2xl font-extrabold text-sky-700 mt-1">0.540 °C</p>
+                <p id="sim-dtf-val" class="font-mono text-2xl font-extrabold text-sky-700 mt-1">0.522 °C</p>
               </div>
               <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Est. Molality (m)</p>
-                <p id="sim-mol-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">0.290 m</p>
+                <p id="sim-mol-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">0.282 m</p>
               </div>
             </div>
 
@@ -195,7 +197,7 @@
               <div class="relative w-8 h-48 bg-slate-800 rounded-full border-2 border-slate-600 overflow-hidden flex items-end p-1">
                 <div id="thermo-fill" class="w-full rounded-full bg-gradient-to-t from-sky-400 to-cyan-300 transition-all duration-200" style="height: 10%;"></div>
               </div>
-              <span id="thermo-bottom-label" class="text-[11px] font-mono text-slate-400 mt-2">-0.540 °C</span>
+              <span id="thermo-bottom-label" class="text-[11px] font-mono text-slate-400 mt-2">-0.522 °C</span>
             </div>
 
             <!-- Milk Sample Beaker -->
@@ -217,12 +219,13 @@
         <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
           <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Formula 1 • Colligative Property</span>
           <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Freezing Point Depression</h3>
-          <div class="bg-slate-900 text-sky-300 font-mono text-xl sm:text-2xl font-bold text-center py-4 rounded-2xl mb-4">
-            ΔT<sub>f</sub> = K<sub>f</sub> × m
+          <div class="bg-slate-900 text-sky-300 font-serif italic text-xl sm:text-2xl font-bold text-center py-4 rounded-2xl mb-4">
+            ΔT<sub>f</sub> = i × K<sub>f</sub> × m
           </div>
           <ul class="text-sm text-slate-600 space-y-2">
             <li><strong>ΔT<sub>f</sub></strong> = Freezing point depression (°C) = <code class="font-mono text-slate-800">0 − T<sub>sample</sub></code></li>
-            <li><strong>K<sub>f</sub></strong> = Cryoscopic constant of water = <strong class="font-mono text-sky-700">1.86 °C·kg/mol</strong></li>
+            <li><strong>i</strong> = Van’t Hoff factor (number of dissolved particles; e.g., sucrose/lactose = <strong class="font-mono text-sky-700">1</strong>, NaCl = <strong class="font-mono text-sky-700">2</strong>)</li>
+            <li><strong>K<sub>f</sub></strong> = Cryoscopic constant of water = <strong class="font-mono text-sky-700">1.853 °C·kg/mol</strong></li>
             <li><strong>m</strong> = Total solute molality (<code class="font-mono text-slate-800">mol solute / kg water</code>)</li>
           </ul>
         </div>
@@ -234,8 +237,8 @@
             % Water = [(T<sub>base</sub> − T<sub>sample</sub>) / T<sub>base</sub>] × 100
           </div>
           <ul class="text-sm text-slate-600 space-y-2">
-            <li><strong>T<sub>base</sub></strong> = Reference pure milk freezing point (<strong class="font-mono text-sky-700">−0.540 °C</strong>)</li>
-            <li><strong>T<sub>sample</sub></strong> = Measured cryoscope reading (e.g., <code class="font-mono text-slate-800">−0.486 °C</code>)</li>
+            <li><strong>T<sub>base</sub></strong> = Reference pure milk freezing point (lecture average <strong class="font-mono text-sky-700">−0.522 °C</strong>; normal range −0.512 to −0.550 °C)</li>
+            <li><strong>T<sub>sample</sub></strong> = Measured cryoscope reading (e.g., <code class="font-mono text-slate-800">−0.450 °C</code>)</li>
             <li><strong>Tip:</strong> Both temperatures are negative—keep the signs consistent!</li>
           </ul>
         </div>
@@ -243,20 +246,173 @@
 
       <!-- Solute Contribution Breakdown -->
       <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
-        <h3 class="text-base font-bold text-slate-900 mb-3">🥛 What Actually Lowers Milk's Freezing Point?</h3>
+        <h3 class="text-base font-bold text-slate-900 mb-3">🥛 What's in Milk? (Average dry-matter composition)</h3>
         <div class="w-full h-7 rounded-full overflow-hidden flex text-xs font-bold text-white shadow-inner mb-3">
-          <div class="bg-sky-600 flex items-center justify-center" style="width: 55%;">Lactose (~55%)</div>
-          <div class="bg-cyan-500 flex items-center justify-center" style="width: 25%;">Salts (~25%)</div>
-          <div class="bg-indigo-500 flex items-center justify-center" style="width: 20%;">Other (~20%)</div>
+          <div class="bg-sky-600 flex items-center justify-center" style="width: 36%;">Lactose 36%</div>
+          <div class="bg-amber-500 flex items-center justify-center" style="width: 31%;">Fat 31%</div>
+          <div class="bg-indigo-500 flex items-center justify-center" style="width: 25%;">Protein 25%</div>
+          <div class="bg-cyan-500 flex items-center justify-center" style="width: 8%;">Other 8%</div>
         </div>
         <p class="text-sm text-slate-600">
-          <strong>Key Exam Fact:</strong> Only <em>dissolved</em> small molecules (lactose &amp; soluble mineral salts like NaCl/citrates) depress the freezing point. <strong>Milk fat globules and casein micelles</strong> are suspended/colloidal, so skimming fat or changing protein levels has virtually <strong>zero effect</strong> on the freezing point!
+          <strong>Key Fact:</strong> FPD depends on the number of <em>dissolved</em> molecules, and smaller molecules depress it more. Lactose (4.6% of milk, ~52% of SNF) and minerals are dissolved; fat is an oil-in-water emulsion and casein forms colloidal micelles, so neither counts as dissolved particles.
         </p>
+        <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600">
+          <p class="font-bold text-slate-800 mb-1">What shifts milk's freezing point (lecture)</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Normal range −0.512 to −0.550 °C, average about −0.522 °C.</li>
+            <li>Mainly used to detect added water; unintentional water comes from residual rinse water and condensation in the milking system.</li>
+            <li>Under-feeding raises (makes less negative) the freezing point.</li>
+            <li>Drinking large amounts of water causes a temporary rise, because milk is iso-osmotic with blood.</li>
+            <li>Other uses: lactose content, whey powder in skim milk powder, cheese water activity, authenticity, storage and processing control.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Group Members (first page only) -->
+      <section class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Our Team • FSD46803</span>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Group Members</h2>
+      </div>
+      <div id="team-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FPD LAB CALCULATOR (ADDED)          -->
+    <!-- ========================================== -->
+    <section id="tab-calculator" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Formula Pill & Explanation -->
+          <div class="lg:col-span-5 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Activity • Calculate &amp; Explore</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">FPD Lab Calculator</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              Enter the Van’t Hoff factor (<em>i</em>), solvent constant (<em>K<sub>f</sub></em>), molality (<em>m</em>), and starting freezing point to see the step-by-step calculation and final freezing point.
+            </p>
+
+            <!-- Clickable Formula Pill -->
+            <div id="formula-pill" role="button" tabindex="0" class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl border border-sky-200 bg-sky-50/50 hover:bg-sky-50 shadow-sm cursor-pointer transition select-none">
+              <span class="font-serif italic font-bold text-xl text-slate-900">ΔT<sub>f</sub> = i × K<sub>f</sub> × m</span>
+              <span class="text-xs font-semibold text-slate-500">click for symbol meanings</span>
+            </div>
+            <p id="formula-pill-tip" class="text-xs text-slate-600 leading-relaxed min-h-[36px]">
+              Tip: a lower molecular weight solute produces more particles at the same concentration.
+            </p>
+          </div>
+
+          <!-- Right: Calculator Form Card -->
+          <div class="lg:col-span-7">
+            <form id="fpd-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="calc-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Van’t Hoff factor</span>
+                    <span class="text-slate-400 font-mono">i</span>
+                  </label>
+                  <input id="calc-i" type="number" min="0" step="any" value="1" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-kf" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Water constant</span>
+                    <span class="text-slate-400 font-mono">K<sub>f</sub> · °C kg/mol</span>
+                  </label>
+                  <input id="calc-kf" type="number" min="0" step="any" value="1.853" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-m" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Molality</span>
+                    <span class="text-slate-400 font-mono">m · mol/kg</span>
+                  </label>
+                  <input id="calc-m" type="number" min="0" step="any" value="0.282" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-start" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Starting freezing point</span>
+                    <span class="text-slate-400 font-mono">°C</span>
+                  </label>
+                  <input id="calc-start" type="number" step="any" value="0" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+                  Calculate FPD →
+                </button>
+                <button type="reset" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-sm transition">
+                  Reset
+                </button>
+              </div>
+
+              <p id="fpd-calc-error" class="is-hidden text-xs font-semibold text-rose-600"></p>
+
+              <!-- Result Box -->
+              <div id="fpd-calc-result" class="is-hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div>
+                  <span class="block text-xs font-semibold text-emerald-800">Freezing point depression · ΔT<sub>f</sub></span>
+                  <strong id="fpd-delta-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
+                  <small id="fpd-steps-out" class="block font-mono text-[11px] text-emerald-700 mt-1"></small>
+                </div>
+                <div>
+                  <span class="block text-xs font-semibold text-emerald-800">Final freezing point</span>
+                  <strong id="fpd-final-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
+                  <small class="block text-[11px] text-emerald-700 mt-1">based on the starting point above</small>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solute Mass Challenge Calculator -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Numeracy Challenge</span>
+            <h3 class="text-xl font-extrabold text-slate-900">How much solute is needed?</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              Calculate the target molality first using <strong>m = ΔT<sub>f</sub> ÷ (i × K<sub>f</sub>)</strong>, then convert solute moles into grams. Default example uses sucrose (342 g/mol) in 1 kg of water.
+            </p>
+          </div>
+          <div class="lg:col-span-7">
+            <form id="mass-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="mass-target" class="block text-xs font-bold text-slate-700 mb-1">Target ΔT<sub>f</sub> (°C)</label>
+                  <input id="mass-target" type="number" min="0" step="any" value="0.522" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-i" class="block text-xs font-bold text-slate-700 mb-1">Factor i</label>
+                  <input id="mass-i" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-kf" class="block text-xs font-bold text-slate-700 mb-1">Constant K<sub>f</sub></label>
+                  <input id="mass-kf" type="number" min="0.0001" step="any" value="1.853" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-molar" class="block text-xs font-bold text-slate-700 mb-1">Molar mass (g/mol)</label>
+                  <input id="mass-molar" type="number" min="0.0001" step="any" value="342" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-solvent" class="block text-xs font-bold text-slate-700 mb-1">Solvent mass (kg)</label>
+                  <input id="mass-solvent" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition h-[38px]">
+                    Find solute mass →
+                  </button>
+                </div>
+              </div>
+              <div id="mass-calc-output" class="is-hidden p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700 space-y-1"></div>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- TAB 2: PRACTICE LAB (DIAGNOSTIC FEEDBACK)  -->
+    <!-- TAB 3: PRACTICE LAB (DIAGNOSTIC FEEDBACK)  -->
     <!-- ========================================== -->
     <section id="tab-practice" class="tab-panel space-y-6">
       <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
@@ -344,7 +500,7 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- TAB 3: WEBCAM GESTURE QUIZ                 -->
+    <!-- TAB 4: WEBCAM GESTURE QUIZ                 -->
     <!-- ========================================== -->
     <section id="tab-quiz" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -361,7 +517,6 @@
 
           <!-- Video + Canvas Stage -->
           <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
-            <!-- Keep video rendered (opacity-0 instead of display:none) so frames always decode -->
             <video id="webcam-video" class="mirror absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none" autoplay playsinline muted></video>
             <canvas id="webcam-canvas" class="mirror absolute inset-0 w-full h-full object-cover"></canvas>
 
@@ -464,7 +619,7 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- TAB 4: USER GUIDE & TROUBLESHOOTING        -->
+    <!-- TAB 5: USER GUIDE & TROUBLESHOOTING        -->
     <!-- ========================================== -->
     <section id="tab-guide" class="tab-panel space-y-6">
       <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
@@ -525,11 +680,12 @@
         </details>
       </div>
     </section>
+
   </main>
 
   <!-- Footer -->
   <footer class="border-t border-sky-100 bg-white py-5 text-center text-xs text-slate-400">
-    CryoMilk • FSD46803 Dairy Products Technology • Powered by MediaPipe Hands (Client-Side CV)
+    CryoMilk • FSD46803 Dairy Products Technology • Powered by Den Penang
   </footer>
 
   <!-- ========================================== -->
@@ -537,6 +693,34 @@
   <!-- ========================================== -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      /* ============================================================
+         0. GROUP MEMBERS (3 PEOPLE) — EDIT YOUR DETAILS HERE
+      ============================================================ */
+      const GROUP_MEMBERS = [
+        { name: 'Muhammad Danial Bin Mohd Jasni', id: '078152', role: 'Group Leader & Web Developer', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Boy1&top=shortFlat&clothing=blazerAndShirt&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=b6e3f4' },
+        { name: 'Nordiana Binti Saipudin', id: '078625', role: 'Dairy Numeracy & Research', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Girl1&top=longButNotTooLong&clothing=collarAndSweater&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=c0aede' },
+        { name: 'Wan Nur Hafizah Binti Jalaludin', id: '077810', role: 'UI Design & Gesture Testing', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Girl2&top=bob&clothing=blazerAndSweater&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=d1d4f9' }
+      ];
+
+      const getInitials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      document.getElementById('team-grid').innerHTML = GROUP_MEMBERS.map((m, idx) => `
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-100 to-cyan-100 text-sky-800 font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0">
+              ${m.photo ? `<img src="${m.photo}" alt="${m.name}" class="w-full h-full object-cover" />` : (getInitials(m.name) || `M${idx + 1}`)}
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">${m.name}</h3>
+              <p class="text-xs text-slate-500">${m.role}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-200 text-xs">
+            <span class="text-slate-500">Student ID</span>
+            <strong class="font-mono text-sky-700">${m.id}</strong>
+          </div>
+        </div>
+      `).join('');
+
       /* ============================================================
          1. NAVIGATION MODULE
       ============================================================ */
@@ -556,13 +740,14 @@
 
           tabPanels.forEach(p => p.classList.remove('active'));
           document.getElementById(`tab-${activeTab}`).classList.add('active');
+          if (activeTab !== 'quiz' && isCameraRunning) stopCamera();
         });
       });
 
       /* ============================================================
          2. INTERACTIVE NOTES & CRYOSCOPE SIMULATOR MODULE
       ============================================================ */
-      const KF_WATER = 1.86; // °C·kg/mol
+      const KF_WATER = 1.853; // °C·kg/mol
       const waterSlider = document.getElementById('water-slider');
       const baselineSelect = document.getElementById('sim-baseline');
 
@@ -607,13 +792,84 @@
           statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-rose-50 border-rose-200 text-rose-900';
           statusIcon.textContent = '🚨';
           statusTitle.textContent = 'ADULTERATED — Added Water Detected';
-          statusDesc.textContent = `Exceeds 3% legal tolerance (${addedWaterPct.toFixed(1)}% estimated added water). Reject batch.`;
+          statusDesc.textContent = `Exceeds the 3% QC threshold used in this app (${addedWaterPct.toFixed(1)}% estimated added water). Reject batch.`;
         }
       }
 
       waterSlider.addEventListener('input', updateSimulator);
       baselineSelect.addEventListener('change', updateSimulator);
       updateSimulator();
+
+      /* ============================================================
+         2B. FPD LAB CALCULATOR & SOLUTE MASS CALCULATOR (ADDED)
+      ============================================================ */
+      const formulaPill = document.getElementById('formula-pill');
+      const formulaPillTip = document.getElementById('formula-pill-tip');
+      let pillOpen = false;
+      function toggleFormulaPill() {
+        pillOpen = !pillOpen;
+        formulaPillTip.innerHTML = pillOpen
+          ? '<strong class="text-sky-700">i</strong> = Van’t Hoff factor · <strong class="text-sky-700">K<sub>f</sub></strong> = solvent constant (1.853 °C·kg/mol) · <strong class="text-sky-700">m</strong> = molality (mol/kg)'
+          : 'Tip: a lower molecular weight solute produces more particles at the same concentration.';
+      }
+      formulaPill.addEventListener('click', toggleFormulaPill);
+      formulaPill.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFormulaPill(); }
+      });
+
+      const fmtNum = (n) => Number(n.toPrecision(6)).toString();
+      const fpdForm = document.getElementById('fpd-calc-form');
+      const fpdResult = document.getElementById('fpd-calc-result');
+      const fpdError = document.getElementById('fpd-calc-error');
+
+      fpdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        fpdError.classList.add('is-hidden');
+        const i = Number(document.getElementById('calc-i').value);
+        const kf = Number(document.getElementById('calc-kf').value);
+        const m = Number(document.getElementById('calc-m').value);
+        const start = Number(document.getElementById('calc-start').value);
+
+        if (![i, kf, m, start].every(Number.isFinite) || i < 0 || kf < 0 || m < 0) {
+          fpdError.textContent = 'Please enter valid non-negative numbers.';
+          fpdError.classList.remove('is-hidden');
+          fpdResult.classList.add('is-hidden');
+          return;
+        }
+        const delta = i * kf * m;
+        document.getElementById('fpd-delta-out').textContent = `${fmtNum(delta)} °C`;
+        document.getElementById('fpd-final-out').textContent = `${fmtNum(start - delta)} °C`;
+        document.getElementById('fpd-steps-out').textContent = `${fmtNum(i)} × ${fmtNum(kf)} × ${fmtNum(m)} = ${fmtNum(delta)} °C`;
+        fpdResult.classList.remove('is-hidden');
+      });
+
+      fpdForm.addEventListener('reset', () => {
+        fpdResult.classList.add('is-hidden');
+        fpdError.classList.add('is-hidden');
+      });
+
+      const massForm = document.getElementById('mass-calc-form');
+      const massOutput = document.getElementById('mass-calc-output');
+      massForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const target = Number(document.getElementById('mass-target').value);
+        const i = Number(document.getElementById('mass-i').value);
+        const kf = Number(document.getElementById('mass-kf').value);
+        const molar = Number(document.getElementById('mass-molar').value);
+        const solvent = Number(document.getElementById('mass-solvent').value);
+        if (![target, i, kf, molar, solvent].every(Number.isFinite) || target < 0 || i <= 0 || kf <= 0 || molar <= 0 || solvent <= 0) return;
+
+        const molality = target / (i * kf);
+        const moles = molality * solvent;
+        const grams = moles * molar;
+        massOutput.classList.remove('is-hidden');
+        massOutput.innerHTML = `
+          <p><strong>Step 1 · Molality:</strong> ${fmtNum(target)} ÷ (${fmtNum(i)} × ${fmtNum(kf)}) = <span class="font-mono font-bold text-sky-700">${fmtNum(molality)} mol/kg</span></p>
+          <p><strong>Step 2 · Moles:</strong> ${fmtNum(molality)} × ${fmtNum(solvent)} kg = <span class="font-mono">${fmtNum(moles)} mol</span></p>
+          <p><strong>Step 3 · Solute mass:</strong> ${fmtNum(moles)} × ${fmtNum(molar)} g/mol</p>
+          <p class="font-mono text-base font-extrabold text-emerald-700 pt-1">${fmtNum(grams)} g of solute required</p>
+        `;
+      });
 
       /* ============================================================
          3. PRACTICE LAB ENGINE (DIAGNOSTIC NUMERIC FEEDBACK)
@@ -673,15 +929,15 @@
         document.getElementById('practice-badge').textContent = `QC Sample #${sampleId}`;
 
         if (practiceMode === 'water') {
-          const tBase = -0.540;
-          const possiblePcts = [0, 1.5, 2.0, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0];
+          const tBase = -0.550;
+          const possiblePcts = [0, 1.0, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0];
           const pct = possiblePcts[Math.floor(Math.random() * possiblePcts.length)];
           const tSample = +(tBase * (1 - pct / 100)).toFixed(3);
           const verdict = pct >= 3.0 ? 'adulterated' : 'pure';
           currentProblem = { mode: 'water', tBase, tSample, pct, verdict };
 
           document.getElementById('practice-prompt').innerHTML =
-            `A raw milk tanker arrives at the dairy plant. The cryoscope records a freezing point of <strong class="font-mono text-sky-700">${tSample.toFixed(3)} °C</strong>. Using a standard pure milk baseline of <strong class="font-mono">−0.540 °C</strong>, calculate the <strong>% Added Water</strong> and determine the QC verdict.`;
+            `A raw milk tanker arrives at the dairy plant. The cryoscope records a freezing point of <strong class="font-mono text-sky-700">${tSample.toFixed(3)} °C</strong>. Using a standard pure milk baseline of <strong class="font-mono">−0.550 °C</strong>, calculate the <strong>% Added Water</strong> and determine the QC verdict.`;
         } else {
           const molalities = [0.22, 0.24, 0.25, 0.27, 0.29, 0.30];
           const m = molalities[Math.floor(Math.random() * molalities.length)];
@@ -690,7 +946,7 @@
           currentProblem = { mode: 'molality', m, dTf, tFinal };
 
           document.getElementById('practice-prompt').innerHTML =
-            `A milk sample has an effective dissolved solute molality of <strong class="font-mono text-sky-700">${m.toFixed(2)} mol/kg</strong>. Given <strong class="font-mono">K<sub>f</sub> = 1.86 °C·kg/mol</strong>, calculate the freezing point depression (<strong>ΔT<sub>f</sub></strong>) and the final freezing point (<strong>T<sub>f</sub></strong>).`;
+            `A milk sample has an effective dissolved solute molality of <strong class="font-mono text-sky-700">${m.toFixed(2)} mol/kg</strong> (with <strong class="font-mono">i = 1</strong>). Given <strong class="font-mono">K<sub>f</sub> = 1.853 °C·kg/mol</strong>, calculate the freezing point depression (<strong>ΔT<sub>f</sub> = i × K<sub>f</sub> × m</strong>) and the final freezing point (<strong>T<sub>f</sub></strong>).`;
         }
       }
 
@@ -700,9 +956,9 @@
         feedbackBox.classList.remove('is-hidden');
         feedbackBox.className = 'rounded-2xl p-5 border text-sm space-y-1 bg-sky-50 border-sky-200 text-sky-900';
         if (practiceMode === 'water') {
-          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>. Substitute <code>T_base = −0.540</code> and <code>T_sample = ${currentProblem.tSample.toFixed(3)}</code>.`;
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>. Substitute <code>T_base = −0.550</code> and <code>T_sample = ${currentProblem.tSample.toFixed(3)}</code>.`;
         } else {
-          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> First find <code>ΔT_f = 1.86 × ${currentProblem.m.toFixed(2)}</code>. Then remember milk freezes <em>below</em> 0 °C, so <code>T_f = 0 − ΔT_f</code> (negative!).`;
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> First find <code>ΔT_f = i × K_f × m = 1 × 1.853 × ${currentProblem.m.toFixed(2)}</code>. Then remember milk freezes <em>below</em> 0 °C, so <code>T_f = 0 − ΔT_f</code> (negative!).`;
         }
       });
 
@@ -726,7 +982,7 @@
             feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
             feedbackBox.innerHTML = `
               <p class="font-bold">✅ Spot on! Both your calculation and QC verdict are correct.</p>
-              <p class="font-mono text-xs">((−0.540 − (${currentProblem.tSample.toFixed(3)})) / −0.540) × 100 = <strong>${currentProblem.pct.toFixed(1)}%</strong> → ${currentProblem.verdict.toUpperCase()}</p>
+              <p class="font-mono text-xs">((−0.550 − (${currentProblem.tSample.toFixed(3)})) / −0.550) × 100 = <strong>${currentProblem.pct.toFixed(1)}%</strong> → ${currentProblem.verdict.toUpperCase()}</p>
               <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
             document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
           } else {
@@ -740,7 +996,7 @@
             } else if (numCorrect && !verdictCorrect) {
               diag = `Your math (${currentProblem.pct.toFixed(1)}%) is right, but check the QC threshold: samples with <strong>≥ 3%</strong> added water are flagged as Adulterated.`;
             } else {
-              diag = `Check your subtraction: <code>(−0.540 − (${currentProblem.tSample.toFixed(3)})) = ${(currentProblem.tBase - currentProblem.tSample).toFixed(3)}</code>, then divide by <code>−0.540</code> and multiply by 100.`;
+              diag = `Check your subtraction: <code>(−0.550 − (${currentProblem.tSample.toFixed(3)})) = ${(currentProblem.tBase - currentProblem.tSample).toFixed(3)}</code>, then divide by <code>−0.550</code> and multiply by 100.`;
             }
 
             feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
@@ -767,7 +1023,7 @@
             feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
             feedbackBox.innerHTML = `
               <p class="font-bold">✅ Exact! Great cryoscopy calculation.</p>
-              <p class="font-mono text-xs">ΔT<sub>f</sub> = 1.86 × ${currentProblem.m.toFixed(2)} = <strong>${currentProblem.dTf.toFixed(3)} °C</strong> → T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>
+              <p class="font-mono text-xs">ΔT<sub>f</sub> = 1 × 1.853 × ${currentProblem.m.toFixed(2)} = <strong>${currentProblem.dTf.toFixed(3)} °C</strong> → T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>
               <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
             document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
           } else {
@@ -777,7 +1033,7 @@
             if (dtfOk && userTf > 0 && Math.abs(userTf - currentProblem.dTf) <= 0.005) {
               diag = 'Classic sign slip! Your ΔT<sub>f</sub> is right, but the final freezing point <strong>T<sub>f</sub></strong> must be <strong>negative</strong> (below 0 °C).';
             } else {
-              diag = `Multiply K<sub>f</sub> (1.86) by molality (${currentProblem.m.toFixed(2)}) to get ΔT<sub>f</sub>, then put a negative sign in front for T<sub>f</sub>.`;
+              diag = `Multiply i (1) × K<sub>f</sub> (1.853) × molality (${currentProblem.m.toFixed(2)}) to get ΔT<sub>f</sub>, then put a negative sign in front for T<sub>f</sub>.`;
             }
             feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
             feedbackBox.innerHTML = `
@@ -796,62 +1052,52 @@
       ============================================================ */
       const QUIZ_DATA = [
         {
-          q: "What is the standard reference freezing point of pure, unadulterated cow's milk?",
-          options: ["0.000 °C", "−0.540 °C", "−1.860 °C", "−4.000 °C"],
+          q: "According to the lecture, what is the average freezing point of milk?",
+          options: ["0.000 °C", "−0.522 °C", "−1.853 °C", "−4.000 °C"],
           answer: 1,
-          explain: "Pure cow's milk freezes around −0.540 °C (range −0.525 to −0.550 °C) due to dissolved lactose and salts."
+          explain: "The normal range is −0.512 to −0.550 °C, with an average of about −0.522 °C."
         },
         {
           q: "When water is added to raw milk, what happens to its freezing point?",
-          options: [
-            "It rises closer to 0 °C",
-            "It drops lower (more negative)",
-            "It stays completely unchanged",
-            "It drops to −1.86 °C"
-          ],
+          options: ["It rises closer to 0 °C", "It drops lower (more negative)", "It stays completely unchanged", "It drops to −1.853 °C"],
           answer: 0,
           explain: "Adding water dilutes the dissolved solutes, reducing freezing point depression and pushing Tf closer to 0 °C."
         },
         {
-          q: "A milk sample freezes at −0.486 °C (baseline = −0.540 °C). What is the % Added Water?",
+          q: "A milk sample freezes at −0.495 °C (pure milk = −0.550 °C). What is the % added water?",
           options: ["5.0%", "8.0%", "10.0%", "15.0%"],
           answer: 2,
-          explain: "((−0.540 − (−0.486)) / −0.540) × 100 = (−0.054 / −0.540) × 100 = 10.0% added water."
+          explain: "((−0.550 − (−0.495)) / −0.550) × 100 = (−0.055 / −0.550) × 100 = 10.0% added water."
         },
         {
-          q: "Which milk component contributes the MOST (~55%) to milk's freezing point depression?",
-          options: ["Milk fat globules", "Casein micelles", "Dissolved lactose", "Whey proteins"],
+          q: "Which small dissolved solute makes up about 52% of milk's solids-not-fat?",
+          options: ["Milk fat globules", "Casein micelles", "Lactose", "Triglycerides"],
           answer: 2,
-          explain: "Lactose is a small, fully dissolved solute responsible for ~55% of the freezing point depression."
+          explain: "Lactose (4.6% of milk, ~52% of SNF) is dissolved, and low-molecular-weight dissolved molecules depress the freezing point most. Fat globules and casein micelles are emulsified/colloidal."
         },
         {
           q: "Why does skimming fat from milk have virtually NO effect on its freezing point?",
-          options: [
-            "Fat has a freezing point of 0 °C",
-            "Fat globules are suspended, not dissolved solutes",
-            "Fat reacts with lactose to balance molality",
-            "Fat increases the Kf constant"
-          ],
+          options: ["Fat has a freezing point of 0 °C", "Fat globules are suspended, not dissolved solutes", "Fat reacts with lactose to balance molality", "Fat increases the Kf constant"],
           answer: 1,
-          explain: "Freezing point depression is a colligative property that depends strictly on dissolved particle concentration—suspended fat globules don't count."
+          explain: "Freezing point depression is a colligative property that depends on the number of dissolved particles; fat globules are dispersed in an emulsion, not dissolved."
         },
         {
-          q: "If a milk sample has a total solute molality of 0.25 mol/kg (Kf = 1.86 °C·kg/mol), what is its freezing point?",
-          options: ["−0.465 °C", "+0.465 °C", "−0.540 °C", "−0.372 °C"],
+          q: "If milk has a total solute molality of 0.25 mol/kg (i = 1, Kf = 1.853 °C·kg/mol), what is its freezing point?",
+          options: ["−0.463 °C", "+0.463 °C", "−0.550 °C", "−0.371 °C"],
           answer: 0,
-          explain: "ΔTf = 1.86 × 0.25 = 0.465 °C, so the freezing point Tf = 0 − 0.465 = −0.465 °C."
+          explain: "ΔTf = i × Kf × m = 1 × 1.853 × 0.25 = 0.463 °C, so Tf = 0 − 0.463 = −0.463 °C."
         },
         {
-          q: "A cryoscope reads −0.459 °C against a −0.540 °C baseline. How much water was added?",
-          options: ["10.0%", "12.0%", "15.0%", "18.5%"],
+          q: "A milk sample freezes at −0.45 °C and pure milk freezes at −0.55 °C. What % water may have been added?",
+          options: ["10.0%", "15.0%", "18.2%", "20.0%"],
           answer: 2,
-          explain: "((−0.540 − (−0.459)) / −0.540) × 100 = (−0.081 / −0.540) × 100 = 15.0% added water."
+          explain: "((−0.55 − (−0.45)) / −0.55) × 100 = (−0.10 / −0.55) × 100 ≈ 18.2% added water."
         },
         {
-          q: "Which laboratory instrument is specifically used in dairy plants to measure milk freezing point?",
-          options: ["Lactometer", "Butyrometer", "Thermistor Cryoscope", "Viscometer"],
-          answer: 2,
-          explain: "A thermistor cryoscope precisely supercools the milk sample and measures the freezing plateau to ±0.001 °C."
+          q: "What is a primary source of unintentional added water in milk?",
+          options: ["Residual rinse water and condensation in the milking system", "Hydration of casein micelles", "Hydrolysis of lactose", "Coalescence of fat globules"],
+          answer: 0,
+          explain: "The lecture names residual rinse water and condensation in the milking system as the main unintentional sources of added water."
         }
       ];
 
@@ -980,7 +1226,6 @@
           : 'py-2.5 px-3.5 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs transition';
       });
 
-      // Keyboard fallback shortcuts when on Quiz tab (1-4 to answer, Enter for Next)
       document.addEventListener('keydown', (e) => {
         if (activeTab !== 'quiz' || !mouseModeEnabled) return;
         if (['1', '2', '3', '4'].includes(e.key) && !quizAnswered) {
@@ -1021,6 +1266,7 @@
       let animFrameId = null;
       let isCameraRunning = false;
       let isSendingFrame = false;
+      let modelReady = false;
 
       let currentHeldGesture = null;
       let holdStartTime = 0;
@@ -1051,10 +1297,12 @@
       }
 
       function classifyGesture(landmarks) {
-        const indexUp = landmarks[8].y < landmarks[6].y;
-        const middleUp = landmarks[12].y < landmarks[10].y;
-        const ringUp = landmarks[16].y < landmarks[14].y;
-        const pinkyUp = landmarks[20].y < landmarks[18].y;
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const up = (tip, pip) => dist(landmarks[tip], landmarks[0]) > dist(landmarks[pip], landmarks[0]);
+        const indexUp = up(8, 6);
+        const middleUp = up(12, 10);
+        const ringUp = up(16, 14);
+        const pinkyUp = up(20, 18);
         const count = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
 
         const thumbUp =
@@ -1098,6 +1346,7 @@
         if (!quizAnswered && gesture.code === 'THUMBS_UP') {
           gestureLabel.textContent = '👍 Detected';
           gestureSub.textContent = 'Answer first (1–4 fingers)';
+          currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
           clearOptionCharging();
           return;
@@ -1105,6 +1354,7 @@
         if (quizAnswered && gesture.code.startsWith('OPT_')) {
           gestureLabel.textContent = gesture.label;
           gestureSub.textContent = 'Show 👍 for Next';
+          currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
           clearOptionCharging();
           return;
@@ -1144,6 +1394,11 @@
 
       function onHandsResults(results) {
         if (!isCameraRunning) return;
+        if (!modelReady) {
+          modelReady = true;
+          camStatusPill.textContent = '● Live Tracking';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        }
         const w = videoEl.videoWidth || 640;
         const h = videoEl.videoHeight || 480;
         if (canvasEl.width !== w || canvasEl.height !== h) {
@@ -1202,6 +1457,7 @@
         gestureHud.classList.add('is-hidden');
         stopCamBtn.classList.add('is-hidden');
         startCamBtn.classList.remove('is-hidden');
+        startCamBtn.disabled = false;
         camStatusPill.textContent = 'Camera Off';
         camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
       }
@@ -1221,6 +1477,7 @@
         }
 
         try {
+          startCamBtn.disabled = true;
           camStatusPill.textContent = 'Starting...';
           camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
 
@@ -1249,8 +1506,9 @@
           gestureHud.classList.remove('is-hidden');
           startCamBtn.classList.add('is-hidden');
           stopCamBtn.classList.remove('is-hidden');
-          camStatusPill.textContent = '● Live Tracking';
-          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          camStatusPill.textContent = 'Loading model…';
+          modelReady = false;
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
 
           processVideoLoop();
         } catch (err) {
