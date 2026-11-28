@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryoMilk — Hands-Free Milk Cryoscopy & Numeracy Lab</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- MediaPipe Hands & Utilities CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            milk: '#FAF9F6',
+            ice: '#E0F2FE',
+            cryo: '#0284C7',
+            cryoDark: '#0369A1',
+            navy: '#0F172A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #0F172A;
+    }
+    .mirror {
+      transform: scaleX(-1);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #0284C7;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-sky-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CryoMilk</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">FSD46803</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Detect Milk Adulteration — Hands-Free</p>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation -->
+      <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" aria-label="Main Tabs">
+        <button data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
+          ❄️ Interactive Notes
+        </button>
+        <button data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🧪 Practice Lab
+        </button>
+        <button data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🖐️ Gesture Quiz
+        </button>
+        <button data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          📖 User Guide
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: INTERACTIVE NOTES & SIMULATOR       -->
+    <!-- ========================================== -->
+    <section id="tab-notes" class="tab-panel active space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="max-w-3xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full mb-3">
+            Dairy Quality Control • Cryoscopy
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Freezing Point Depression in Milk</h2>
+          <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
+            Pure cow's milk freezes below 0°C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0°C—making cryoscopy the gold standard for detecting milk adulteration.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Cryoscope Simulator -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">🔬 Live Cryoscope Simulator</h3>
+            <p class="text-sm text-slate-500">Drag the slider to add water to raw milk and watch the freezing point shift in real time.</p>
+          </div>
+          <!-- Baseline Selector -->
+          <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <label for="sim-baseline" class="text-xs font-semibold text-slate-600">Pure Milk Baseline (T<sub>base</sub>):</label>
+            <select id="sim-baseline" class="text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-sky-700">
+              <option value="-0.540" selected>-0.540 °C (Standard)</option>
+              <option value="-0.530">-0.530 °C</option>
+              <option value="-0.525">-0.525 °C (AOAC)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Slider & Numeric Readouts -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+              <div class="flex justify-between items-center mb-2">
+                <label for="water-slider" class="text-sm font-bold text-slate-700">Added Water (%)</label>
+                <span id="sim-water-val" class="font-mono text-2xl font-extrabold text-sky-700">0.0%</span>
+              </div>
+              <input id="water-slider" type="range" min="0" max="30" step="0.5" value="0" class="w-full h-2.5 bg-sky-200 rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                <span>0% (Pure)</span>
+                <span>10%</span>
+                <span>20%</span>
+                <span>30% (Heavily Diluted)</span>
+              </div>
+            </div>
+
+            <!-- Readout Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Sample Freezing Pt</p>
+                <p id="sim-fp-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">-0.540 °C</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Depression (ΔT<sub>f</sub>)</p>
+                <p id="sim-dtf-val" class="font-mono text-2xl font-extrabold text-sky-700 mt-1">0.540 °C</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Est. Molality (m)</p>
+                <p id="sim-mol-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">0.290 m</p>
+              </div>
+            </div>
+
+            <!-- QC Status Banner -->
+            <div id="sim-status-box" class="rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900">
+              <div class="flex items-center gap-3">
+                <span id="sim-status-icon" class="text-2xl">✅</span>
+                <div>
+                  <p id="sim-status-title" class="font-bold text-sm">PURE MILK — Passes QC Standard</p>
+                  <p id="sim-status-desc" class="text-xs opacity-80">Freezing point is within normal physiological range.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Visual Thermometer + Beaker -->
+          <div class="lg:col-span-5 flex items-center justify-center gap-8 bg-slate-900 text-white rounded-3xl p-6 shadow-inner">
+            <!-- Thermometer -->
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] font-mono text-sky-300 mb-2">0.000 °C</span>
+              <div class="relative w-8 h-48 bg-slate-800 rounded-full border-2 border-slate-600 overflow-hidden flex items-end p-1">
+                <div id="thermo-fill" class="w-full rounded-full bg-gradient-to-t from-sky-400 to-cyan-300 transition-all duration-200" style="height: 10%;"></div>
+              </div>
+              <span id="thermo-bottom-label" class="text-[11px] font-mono text-slate-400 mt-2">-0.540 °C</span>
+            </div>
+
+            <!-- Milk Sample Beaker -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-32 h-44 rounded-b-3xl border-4 border-slate-500 border-t-0 bg-slate-800/60 overflow-hidden flex flex-col justify-end">
+                <!-- Added Water Layer -->
+                <div id="beaker-water" class="w-full bg-sky-400/50 transition-all duration-200 flex items-center justify-center text-[10px] font-bold text-white" style="height: 0%;">
+                </div>
+                <!-- Pure Milk Layer -->
+                <div id="beaker-milk" class="w-full bg-[#FFFDF7] transition-all duration-200 flex items-center justify-center text-xs font-bold text-slate-700" style="height: 80%;">
+                  Milk
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 mt-3 font-medium">Cryoscope Sample Tube</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Core Formulas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Formula 1 • Colligative Property</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Freezing Point Depression</h3>
+          <div class="bg-slate-900 text-sky-300 font-mono text-xl sm:text-2xl font-bold text-center py-4 rounded-2xl mb-4">
+            ΔT<sub>f</sub> = K<sub>f</sub> × m
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2">
+            <li><strong>ΔT<sub>f</sub></strong> = Freezing point depression (°C) = <code class="font-mono text-slate-800">0 − T<sub>sample</sub></code></li>
+            <li><strong>K<sub>f</sub></strong> = Cryoscopic constant of water = <strong class="font-mono text-sky-700">1.86 °C·kg/mol</strong></li>
+            <li><strong>m</strong> = Total solute molality (<code class="font-mono text-slate-800">mol solute / kg water</code>)</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Formula 2 • Adulteration Detection</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Percentage of Added Water</h3>
+          <div class="bg-slate-900 text-emerald-300 font-mono text-lg sm:text-xl font-bold text-center py-4 rounded-2xl mb-4">
+            % Water = [(T<sub>base</sub> − T<sub>sample</sub>) / T<sub>base</sub>] × 100
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2">
+            <li><strong>T<sub>base</sub></strong> = Reference pure milk freezing point (<strong class="font-mono text-sky-700">−0.540 °C</strong>)</li>
+            <li><strong>T<sub>sample</sub></strong> = Measured cryoscope reading (e.g., <code class="font-mono text-slate-800">−0.486 °C</code>)</li>
+            <li><strong>Tip:</strong> Both temperatures are negative—keep the signs consistent!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Solute Contribution Breakdown -->
+      <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">🥛 What Actually Lowers Milk's Freezing Point?</h3>
+        <div class="w-full h-7 rounded-full overflow-hidden flex text-xs font-bold text-white shadow-inner mb-3">
+          <div class="bg-sky-600 flex items-center justify-center" style="width: 55%;">Lactose (~55%)</div>
+          <div class="bg-cyan-500 flex items-center justify-center" style="width: 25%;">Salts (~25%)</div>
+          <div class="bg-indigo-500 flex items-center justify-center" style="width: 20%;">Other (~20%)</div>
+        </div>
+        <p class="text-sm text-slate-600">
+          <strong>Key Exam Fact:</strong> Only <em>dissolved</em> small molecules (lactose & soluble mineral salts like NaCl/citrates) depress the freezing point. <strong>Milk fat globules and casein micelles</strong> are suspended/colloidal, so skimming fat or changing protein levels has virtually <strong>zero effect</strong> on the freezing point!
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: PRACTICE LAB (DIAGNOSTIC FEEDBACK)  -->
+    <!-- ========================================== -->
+    <section id="tab-practice" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <!-- Header & Mode Switch -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">🧪 Dairy QC Practice Bench</h2>
+            <p class="text-sm text-slate-500">Solve randomized cryoscopy problems with instant step-by-step numeric feedback.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-slate-100 p-1 rounded-xl flex text-xs font-bold">
+              <button id="mode-water-btn" class="px-3 py-2 rounded-lg bg-white text-sky-700 shadow-sm transition">Mode A: % Added Water</button>
+              <button id="mode-mol-btn" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Mode B: ΔT<sub>f</sub> & Molality</button>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
+              🔥 Streak: <span id="practice-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Problem Card -->
+        <div class="mt-6 space-y-6">
+          <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="practice-badge" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">Sample #101</span>
+              <button id="new-problem-btn" class="text-xs font-bold text-sky-700 hover:text-sky-900 underline">↻ Generate New Sample</button>
+            </div>
+            <p id="practice-prompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- Mode A Inputs -->
+          <div id="inputs-mode-a" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="input-water-pct" class="block text-sm font-bold text-slate-700 mb-2">1. Calculated % Added Water</label>
+              <div class="relative">
+                <input id="input-water-pct" type="number" step="0.1" placeholder="e.g., 10.0" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">%</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2">2. Quality Control Verdict</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-verdict="pure" class="verdict-btn py-3 px-4 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-emerald-400 transition">
+                  ✅ Pure Milk (&lt;3%)
+                </button>
+                <button type="button" data-verdict="adulterated" class="verdict-btn py-3 px-4 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-rose-400 transition">
+                  🚨 Adulterated (≥3%)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B Inputs -->
+          <div id="inputs-mode-b" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="input-dtf" class="block text-sm font-bold text-slate-700 mb-2">1. Freezing Point Depression (ΔT<sub>f</sub>)</label>
+              <div class="relative">
+                <input id="input-dtf" type="number" step="0.001" placeholder="e.g., 0.539" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">°C</span>
+              </div>
+            </div>
+            <div>
+              <label for="input-tf" class="block text-sm font-bold text-slate-700 mb-2">2. Final Freezing Point (T<sub>f</sub>)</label>
+              <div class="relative">
+                <input id="input-tf" type="number" step="0.001" placeholder="e.g., -0.539" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button id="check-practice-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+              Check Answer
+            </button>
+            <button id="show-hint-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              💡 Show Formula Hint
+            </button>
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="practice-feedback" class="hidden rounded-2xl p-5 border text-sm space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: WEBCAM GESTURE QUIZ                 -->
+    <!-- ========================================== -->
+    <section id="tab-quiz" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Webcam & MediaPipe Feed -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-sky-100 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900">📷 Gesture Controller</h3>
+              <p class="text-xs text-slate-500">Hold 1–4 fingers for 1.5s to answer • 👍 for Next</p>
+            </div>
+            <span id="cam-status-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Camera Off</span>
+          </div>
+
+          <!-- Video + Canvas Stage -->
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
+            <video id="webcam-video" class="hidden mirror absolute inset-0 w-full h-full object-cover" playsinline></video>
+            <canvas id="webcam-canvas" class="mirror absolute inset-0 w-full h-full object-cover"></canvas>
+
+            <!-- Placeholder when camera is off -->
+            <div id="cam-placeholder" class="text-center px-6 z-10">
+              <div class="text-4xl mb-2">🖐️</div>
+              <p class="text-sm font-semibold text-white">Webcam Ready</p>
+              <p class="text-xs text-slate-400 mt-1">Click "Start Camera" to enable MediaPipe hand tracking, or use Mouse/Touch Mode.</p>
+            </div>
+
+            <!-- Live Gesture Overlay Badge -->
+            <div id="gesture-hud" class="hidden absolute top-3 left-3 z-20 bg-slate-900/80 backdrop-blur text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2.5">
+              <!-- Circular Progress Ring -->
+              <svg class="w-7 h-7 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3.5" />
+                <circle id="hold-ring" cx="18" cy="18" r="15" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
+              </svg>
+              <div>
+                <p id="gesture-label" class="text-xs font-bold leading-tight">No Hand</p>
+                <p id="gesture-sub" class="text-[10px] text-sky-300">Show 1–4 fingers</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Controls & Fallback Toggle -->
+          <div class="flex flex-wrap gap-2">
+            <button id="start-cam-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition">
+              ▶ Start Camera
+            </button>
+            <button id="stop-cam-btn" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+              ⏹ Stop Camera
+            </button>
+            <button id="toggle-fallback-btn" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              🖱️ Mouse Mode: ON
+            </button>
+          </div>
+
+          <!-- Camera Error Alert -->
+          <div id="cam-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
+
+          <!-- Mini Cheat Sheet -->
+          <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-center text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 rounded-lg py-1.5">☝️ 1 = A</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">✌️ 2 = B</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">🤟 3 = C</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">🖐️ 4 = D</div>
+            <div class="bg-sky-50 text-sky-700 rounded-lg py-1.5">👍 Next</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Quiz Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+          <!-- Quiz Active View -->
+          <div id="quiz-active-view" class="space-y-5">
+            <div class="flex items-center justify-between">
+              <span id="quiz-counter" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Question 1 of 8</span>
+              <span class="text-sm font-bold text-slate-700">Score: <span id="quiz-score" class="font-mono text-sky-700">0</span></span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 12.5%;"></div>
+            </div>
+
+            <!-- Question Text -->
+            <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug pt-1"></h3>
+
+            <!-- 4 Option Cards -->
+            <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+            <!-- Explanation Banner -->
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 border text-sm"></div>
+
+            <!-- Next Button -->
+            <div class="flex justify-end pt-2">
+              <button id="quiz-next-btn" class="hidden px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                Next Question (or 👍 Thumbs Up) →
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Summary View -->
+          <div id="quiz-summary-view" class="hidden text-center py-6 space-y-5">
+            <div id="summary-emoji" class="text-5xl">🏆</div>
+            <div>
+              <h3 class="text-2xl font-extrabold text-slate-900">Assessment Complete!</h3>
+              <p id="summary-subtitle" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <div class="inline-block bg-sky-50 border border-sky-100 rounded-3xl px-10 py-5">
+              <p class="text-xs font-bold uppercase text-sky-600">Final Score</p>
+              <p id="summary-score-big" class="font-mono text-4xl font-extrabold text-slate-900 mt-1">8 / 8</p>
+            </div>
+            <div>
+              <button id="quiz-restart-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+                ↻ Retake Gesture Quiz
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: USER GUIDE & TROUBLESHOOTING        -->
+    <!-- ========================================== -->
+    <section id="tab-guide" class="tab-panel space-y-6">
+      <!-- 3-Step Quickstart -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">📖 How to Use CryoMilk</h2>
+        <p class="text-sm text-slate-500 mb-6">Follow these 3 quick steps to run the webcam gesture assessment smoothly.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">1</span>
+            <h3 class="font-bold text-slate-900 mb-1">Allow Camera Access</h3>
+            <p class="text-sm text-slate-600">Open the <strong>Gesture Quiz</strong> tab, click <strong>Start Camera</strong>, and select <em>Allow</em> when your browser asks for webcam permission.</p>
+          </div>
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">2</span>
+            <h3 class="font-bold text-slate-900 mb-1">Frame Your Hand</h3>
+            <p class="text-sm text-slate-600">Hold one hand 40–60 cm from the camera with good front lighting. You'll see a live cyan skeleton drawn over your hand.</p>
+          </div>
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">3</span>
+            <h3 class="font-bold text-slate-900 mb-1">Hold for 1.5 Seconds</h3>
+            <p class="text-sm text-slate-600">Raise <strong>1–4 fingers</strong> to select Option A–D. Keep it steady while the blue progress ring fills up, then give a <strong>👍 Thumbs Up</strong> to advance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Troubleshooting Accordion -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8 space-y-3">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">🛠️ Troubleshooting & Demo Tips</h3>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50" open>
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Camera permission denied or blank video?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Browsers require <strong>HTTPS</strong> (like GitHub Pages or Netlify) or <code>localhost</code> for webcam access. Double-clicking a local <code>file://</code> HTML file will block the camera. Also check that Zoom/Teams isn't currently occupying your webcam.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Hand gestures are flickering or miscounted?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Avoid sitting with a bright window directly behind you. Keep your palm facing the camera with fingers clearly separated (for 1–4 fingers, tuck your thumb gently inward; for 👍 Thumbs Up, curl all 4 fingers into a fist).
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Embedding inside Google Sites blocks the webcam?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Google Sites iframes occasionally restrict <code>allow="camera"</code> permissions. Add a prominent <strong>"Launch Fullscreen App"</strong> button on your Google Site linking directly to your GitHub Pages / Netlify URL, or switch on <strong>Mouse Mode</strong> for instant fallback.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-sky-100 bg-white py-5 text-center text-xs text-slate-400">
+    CryoMilk • FSD46803 Dairy Products Technology • Powered by MediaPipe Hands (Client-Side CV)
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION LOGIC (MODULARIZED FOR REPORT) -->
+  <!-- ========================================== -->
+  <script>
+    /* ============================================================
+       1. NAVIGATION MODULE
+    ============================================================ */
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => {
+          b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+        btn.classList.remove('text-slate-600');
+
+        tabPanels.forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${target}`).classList.add('active');
+      });
+    });
+
+    /* ============================================================
+       2. INTERACTIVE NOTES & CRYOSCOPE SIMULATOR MODULE
+    ============================================================ */
+    const KF_WATER = 1.86; // °C·kg/mol
+    const waterSlider = document.getElementById('water-slider');
+    const baselineSelect = document.getElementById('sim-baseline');
+
+    function updateSimulator() {
+      const addedWaterPct = parseFloat(waterSlider.value);
+      const tBase = parseFloat(baselineSelect.value);
+      // T_sample = T_base * (1 - addedWaterPct / 100)
+      const tSample = tBase * (1 - addedWaterPct / 100);
+      const dTf = Math.abs(tSample);
+      const molality = dTf / KF_WATER;
+
+      document.getElementById('sim-water-val').textContent = `${addedWaterPct.toFixed(1)}%`;
+      document.getElementById('sim-fp-val').textContent = `${tSample.toFixed(3)} °C`;
+      document.getElementById('sim-dtf-val').textContent = `${dTf.toFixed(3)} °C`;
+      document.getElementById('sim-mol-val').textContent = `${molality.toFixed(3)} m`;
+      document.getElementById('thermo-bottom-label').textContent = `${tBase.toFixed(3)} °C`;
+
+      // Thermometer bar rises as temperature approaches 0°C
+      const ratioToZero = 1 - (tSample / tBase); // 0 at pure, 1 at 0°C
+      const thermoPct = Math.min(100, Math.max(10, 10 + ratioToZero * 90));
+      document.getElementById('thermo-fill').style.height = `${thermoPct}%`;
+
+      // Beaker layers
+      const waterLayerH = addedWaterPct * 1.6; // visual scaling
+      document.getElementById('beaker-water').style.height = `${waterLayerH}%`;
+      document.getElementById('beaker-water').textContent = addedWaterPct > 2 ? `+${addedWaterPct}% H₂O` : '';
+      document.getElementById('beaker-milk').style.height = `${Math.max(45, 80 - waterLayerH * 0.5)}%`;
+
+      // QC Status Box
+      const statusBox = document.getElementById('sim-status-box');
+      const statusIcon = document.getElementById('sim-status-icon');
+      const statusTitle = document.getElementById('sim-status-title');
+      const statusDesc = document.getElementById('sim-status-desc');
+
+      if (addedWaterPct < 1.5) {
+        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900';
+        statusIcon.textContent = '✅';
+        statusTitle.textContent = 'PURE MILK — Passes QC Standard';
+        statusDesc.textContent = 'Freezing point is within normal physiological cow milk range.';
+      } else if (addedWaterPct < 3.0) {
+        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-amber-50 border-amber-200 text-amber-900';
+        statusIcon.textContent = '⚠️';
+        statusTitle.textContent = 'SUSPECT / BORDERLINE — Retest Recommended';
+        statusDesc.textContent = 'Slight elevation detected. Check for rinse water carryover in milking lines.';
+      } else {
+        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-rose-50 border-rose-200 text-rose-900';
+        statusIcon.textCont
