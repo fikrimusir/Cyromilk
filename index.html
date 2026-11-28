@@ -13,35 +13,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
-  <!-- MediaPipe Hands & Utilities CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <!-- MediaPipe Hands (Pinned Stable Version — no camera_utils/drawing_utils needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            milk: '#FAF9F6',
-            ice: '#E0F2FE',
-            cryo: '#0284C7',
-            cryoDark: '#0369A1',
-            navy: '#0F172A',
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
           }
         }
-      }
-    };
+      };
+    }
   </script>
 
   <style>
     body {
       background-color: #FAF9F6;
       color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Explicit visibility helper so it never conflicts with Tailwind grid/flex */
+    .is-hidden {
+      display: none !important;
     }
     .mirror {
       transform: scaleX(-1);
@@ -51,7 +49,7 @@
     }
     .tab-panel.active {
       display: block;
-      animation: fadeIn 0.25s ease-out;
+      animation: fadeIn 0.22s ease-out;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -60,16 +58,21 @@
     input[type="range"] {
       accent-color: #0284C7;
     }
+    .option-charging {
+      border-color: #0284C7 !important;
+      background-color: #E0F2FE !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
+<body class="min-h-screen flex flex-col antialiased">
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-sky-100 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
           </svg>
@@ -85,16 +88,16 @@
 
       <!-- 4-Tab Navigation -->
       <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" aria-label="Main Tabs">
-        <button data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
+        <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
           ❄️ Interactive Notes
         </button>
-        <button data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+        <button type="button" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
           🧪 Practice Lab
         </button>
-        <button data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+        <button type="button" data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
           🖐️ Gesture Quiz
         </button>
-        <button data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+        <button type="button" data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
           📖 User Guide
         </button>
       </nav>
@@ -116,7 +119,7 @@
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Freezing Point Depression in Milk</h2>
           <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
-            Pure cow's milk freezes below 0°C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0°C—making cryoscopy the gold standard for detecting milk adulteration.
+            Pure cow's milk freezes below 0 °C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0 °C—making cryoscopy the gold standard for detecting milk adulteration.
           </p>
         </div>
       </div>
@@ -198,10 +201,7 @@
             <!-- Milk Sample Beaker -->
             <div class="flex flex-col items-center">
               <div class="relative w-32 h-44 rounded-b-3xl border-4 border-slate-500 border-t-0 bg-slate-800/60 overflow-hidden flex flex-col justify-end">
-                <!-- Added Water Layer -->
-                <div id="beaker-water" class="w-full bg-sky-400/50 transition-all duration-200 flex items-center justify-center text-[10px] font-bold text-white" style="height: 0%;">
-                </div>
-                <!-- Pure Milk Layer -->
+                <div id="beaker-water" class="w-full bg-sky-400/60 transition-all duration-200 flex items-center justify-center text-[10px] font-bold text-white" style="height: 0%;"></div>
                 <div id="beaker-milk" class="w-full bg-[#FFFDF7] transition-all duration-200 flex items-center justify-center text-xs font-bold text-slate-700" style="height: 80%;">
                   Milk
                 </div>
@@ -250,7 +250,7 @@
           <div class="bg-indigo-500 flex items-center justify-center" style="width: 20%;">Other (~20%)</div>
         </div>
         <p class="text-sm text-slate-600">
-          <strong>Key Exam Fact:</strong> Only <em>dissolved</em> small molecules (lactose & soluble mineral salts like NaCl/citrates) depress the freezing point. <strong>Milk fat globules and casein micelles</strong> are suspended/colloidal, so skimming fat or changing protein levels has virtually <strong>zero effect</strong> on the freezing point!
+          <strong>Key Exam Fact:</strong> Only <em>dissolved</em> small molecules (lactose &amp; soluble mineral salts like NaCl/citrates) depress the freezing point. <strong>Milk fat globules and casein micelles</strong> are suspended/colloidal, so skimming fat or changing protein levels has virtually <strong>zero effect</strong> on the freezing point!
         </p>
       </div>
     </section>
@@ -266,10 +266,10 @@
             <h2 class="text-2xl font-extrabold text-slate-900">🧪 Dairy QC Practice Bench</h2>
             <p class="text-sm text-slate-500">Solve randomized cryoscopy problems with instant step-by-step numeric feedback.</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <div class="bg-slate-100 p-1 rounded-xl flex text-xs font-bold">
-              <button id="mode-water-btn" class="px-3 py-2 rounded-lg bg-white text-sky-700 shadow-sm transition">Mode A: % Added Water</button>
-              <button id="mode-mol-btn" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Mode B: ΔT<sub>f</sub> & Molality</button>
+              <button type="button" id="mode-water-btn" class="px-3 py-2 rounded-lg bg-white text-sky-700 shadow-sm transition">Mode A: % Added Water</button>
+              <button type="button" id="mode-mol-btn" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Mode B: ΔT<sub>f</sub> &amp; Molality</button>
             </div>
             <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
               🔥 Streak: <span id="practice-streak">0</span>
@@ -281,8 +281,8 @@
         <div class="mt-6 space-y-6">
           <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-5">
             <div class="flex items-center justify-between mb-2">
-              <span id="practice-badge" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">Sample #101</span>
-              <button id="new-problem-btn" class="text-xs font-bold text-sky-700 hover:text-sky-900 underline">↻ Generate New Sample</button>
+              <span id="practice-badge" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">QC Sample #101</span>
+              <button type="button" id="new-problem-btn" class="text-xs font-bold text-sky-700 hover:text-sky-900 underline">↻ Generate New Sample</button>
             </div>
             <p id="practice-prompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></p>
           </div>
@@ -310,7 +310,7 @@
           </div>
 
           <!-- Mode B Inputs -->
-          <div id="inputs-mode-b" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div id="inputs-mode-b" class="is-hidden grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label for="input-dtf" class="block text-sm font-bold text-slate-700 mb-2">1. Freezing Point Depression (ΔT<sub>f</sub>)</label>
               <div class="relative">
@@ -329,16 +329,16 @@
 
           <!-- Action Buttons -->
           <div class="flex flex-wrap gap-3">
-            <button id="check-practice-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+            <button type="button" id="check-practice-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
               Check Answer
             </button>
-            <button id="show-hint-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            <button type="button" id="show-hint-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
               💡 Show Formula Hint
             </button>
           </div>
 
           <!-- Feedback Box -->
-          <div id="practice-feedback" class="hidden rounded-2xl p-5 border text-sm space-y-2"></div>
+          <div id="practice-feedback" class="is-hidden rounded-2xl p-5 border text-sm space-y-2"></div>
         </div>
       </div>
     </section>
@@ -361,20 +361,20 @@
 
           <!-- Video + Canvas Stage -->
           <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
-            <video id="webcam-video" class="hidden mirror absolute inset-0 w-full h-full object-cover" playsinline></video>
+            <!-- Keep video rendered (opacity-0 instead of display:none) so frames always decode -->
+            <video id="webcam-video" class="mirror absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none" autoplay playsinline muted></video>
             <canvas id="webcam-canvas" class="mirror absolute inset-0 w-full h-full object-cover"></canvas>
 
             <!-- Placeholder when camera is off -->
             <div id="cam-placeholder" class="text-center px-6 z-10">
               <div class="text-4xl mb-2">🖐️</div>
               <p class="text-sm font-semibold text-white">Webcam Ready</p>
-              <p class="text-xs text-slate-400 mt-1">Click "Start Camera" to enable MediaPipe hand tracking, or use Mouse/Touch Mode.</p>
+              <p class="text-xs text-slate-400 mt-1">Click "Start Camera" to enable MediaPipe hand tracking, or click/use keys 1–4 in Mouse Mode.</p>
             </div>
 
             <!-- Live Gesture Overlay Badge -->
-            <div id="gesture-hud" class="hidden absolute top-3 left-3 z-20 bg-slate-900/80 backdrop-blur text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2.5">
-              <!-- Circular Progress Ring -->
-              <svg class="w-7 h-7 -rotate-90" viewBox="0 0 36 36">
+            <div id="gesture-hud" class="is-hidden absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2.5">
+              <svg class="w-7 h-7 -rotate-90 shrink-0" viewBox="0 0 36 36">
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3.5" />
                 <circle id="hold-ring" cx="18" cy="18" r="15" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
               </svg>
@@ -387,19 +387,19 @@
 
           <!-- Camera Controls & Fallback Toggle -->
           <div class="flex flex-wrap gap-2">
-            <button id="start-cam-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition">
+            <button type="button" id="start-cam-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition">
               ▶ Start Camera
             </button>
-            <button id="stop-cam-btn" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            <button type="button" id="stop-cam-btn" class="is-hidden flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
               ⏹ Stop Camera
             </button>
-            <button id="toggle-fallback-btn" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            <button type="button" id="toggle-fallback-btn" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
               🖱️ Mouse Mode: ON
             </button>
           </div>
 
           <!-- Camera Error Alert -->
-          <div id="cam-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
+          <div id="cam-error-box" class="is-hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
 
           <!-- Mini Cheat Sheet -->
           <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-center text-[11px] font-semibold text-slate-600">
@@ -432,18 +432,18 @@
             <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
 
             <!-- Explanation Banner -->
-            <div id="quiz-feedback" class="hidden rounded-2xl p-4 border text-sm"></div>
+            <div id="quiz-feedback" class="is-hidden rounded-2xl p-4 border text-sm"></div>
 
             <!-- Next Button -->
             <div class="flex justify-end pt-2">
-              <button id="quiz-next-btn" class="hidden px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+              <button type="button" id="quiz-next-btn" class="is-hidden px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
                 Next Question (or 👍 Thumbs Up) →
               </button>
             </div>
           </div>
 
           <!-- Quiz Summary View -->
-          <div id="quiz-summary-view" class="hidden text-center py-6 space-y-5">
+          <div id="quiz-summary-view" class="is-hidden text-center py-6 space-y-5">
             <div id="summary-emoji" class="text-5xl">🏆</div>
             <div>
               <h3 class="text-2xl font-extrabold text-slate-900">Assessment Complete!</h3>
@@ -454,7 +454,7 @@
               <p id="summary-score-big" class="font-mono text-4xl font-extrabold text-slate-900 mt-1">8 / 8</p>
             </div>
             <div>
-              <button id="quiz-restart-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+              <button type="button" id="quiz-restart-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
                 ↻ Retake Gesture Quiz
               </button>
             </div>
@@ -467,7 +467,6 @@
     <!-- TAB 4: USER GUIDE & TROUBLESHOOTING        -->
     <!-- ========================================== -->
     <section id="tab-guide" class="tab-panel space-y-6">
-      <!-- 3-Step Quickstart -->
       <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
         <h2 class="text-2xl font-extrabold text-slate-900 mb-2">📖 How to Use CryoMilk</h2>
         <p class="text-sm text-slate-500 mb-6">Follow these 3 quick steps to run the webcam gesture assessment smoothly.</p>
@@ -493,7 +492,7 @@
 
       <!-- Troubleshooting Accordion -->
       <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8 space-y-3">
-        <h3 class="text-lg font-bold text-slate-900 mb-4">🛠️ Troubleshooting & Demo Tips</h3>
+        <h3 class="text-lg font-bold text-slate-900 mb-4">🛠️ Troubleshooting &amp; Demo Tips</h3>
 
         <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50" open>
           <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
@@ -501,7 +500,7 @@
             <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
           </summary>
           <p class="text-sm text-slate-600 mt-2">
-            Browsers require <strong>HTTPS</strong> (like GitHub Pages or Netlify) or <code>localhost</code> for webcam access. Double-clicking a local <code>file://</code> HTML file will block the camera. Also check that Zoom/Teams isn't currently occupying your webcam.
+            Browsers require <strong>HTTPS</strong> (like GitHub Pages) or <code>localhost</code> for webcam access. Double-clicking a local <code>file://</code> HTML file will block the camera. Also close Zoom/Teams/Meet so nothing else locks your webcam.
           </p>
         </details>
 
@@ -511,7 +510,7 @@
             <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
           </summary>
           <p class="text-sm text-slate-600 mt-2">
-            Avoid sitting with a bright window directly behind you. Keep your palm facing the camera with fingers clearly separated (for 1–4 fingers, tuck your thumb gently inward; for 👍 Thumbs Up, curl all 4 fingers into a fist).
+            Avoid sitting with a bright window directly behind you. Keep your palm facing the camera with fingers clearly separated (for 1–4 fingers, tuck your thumb gently inward; for 👍 Thumbs Up, curl all 4 fingers into a fist and point your thumb straight up).
           </p>
         </details>
 
@@ -521,7 +520,7 @@
             <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
           </summary>
           <p class="text-sm text-slate-600 mt-2">
-            Google Sites iframes occasionally restrict <code>allow="camera"</code> permissions. Add a prominent <strong>"Launch Fullscreen App"</strong> button on your Google Site linking directly to your GitHub Pages / Netlify URL, or switch on <strong>Mouse Mode</strong> for instant fallback.
+            Google Sites iframes occasionally restrict camera permissions. Add a prominent <strong>"Launch Fullscreen App"</strong> button on your Google Site linking directly to your GitHub Pages URL, or use <strong>Mouse Mode / keys 1–4</strong> for instant backup.
           </p>
         </details>
       </div>
@@ -537,75 +536,734 @@
   <!-- APPLICATION LOGIC (MODULARIZED FOR REPORT) -->
   <!-- ========================================== -->
   <script>
-    /* ============================================================
-       1. NAVIGATION MODULE
-    ============================================================ */
-    const navButtons = document.querySelectorAll('.nav-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
+    document.addEventListener('DOMContentLoaded', () => {
+      /* ============================================================
+         1. NAVIGATION MODULE
+      ============================================================ */
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      let activeTab = 'notes';
 
-    navButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        navButtons.forEach(b => {
-          b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
-          b.classList.add('text-slate-600');
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          navButtons.forEach(b => {
+            b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+
+          tabPanels.forEach(p => p.classList.remove('active'));
+          document.getElementById(`tab-${activeTab}`).classList.add('active');
         });
-        btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
-        btn.classList.remove('text-slate-600');
-
-        tabPanels.forEach(p => p.classList.remove('active'));
-        document.getElementById(`tab-${target}`).classList.add('active');
       });
+
+      /* ============================================================
+         2. INTERACTIVE NOTES & CRYOSCOPE SIMULATOR MODULE
+      ============================================================ */
+      const KF_WATER = 1.86; // °C·kg/mol
+      const waterSlider = document.getElementById('water-slider');
+      const baselineSelect = document.getElementById('sim-baseline');
+
+      function updateSimulator() {
+        const addedWaterPct = parseFloat(waterSlider.value);
+        const tBase = parseFloat(baselineSelect.value);
+        const tSample = tBase * (1 - addedWaterPct / 100);
+        const dTf = Math.abs(tSample);
+        const molality = dTf / KF_WATER;
+
+        document.getElementById('sim-water-val').textContent = `${addedWaterPct.toFixed(1)}%`;
+        document.getElementById('sim-fp-val').textContent = `${tSample.toFixed(3)} °C`;
+        document.getElementById('sim-dtf-val').textContent = `${dTf.toFixed(3)} °C`;
+        document.getElementById('sim-mol-val').textContent = `${molality.toFixed(3)} m`;
+        document.getElementById('thermo-bottom-label').textContent = `${tBase.toFixed(3)} °C`;
+
+        const ratioToZero = 1 - (tSample / tBase);
+        const thermoPct = Math.min(100, Math.max(10, 10 + ratioToZero * 90));
+        document.getElementById('thermo-fill').style.height = `${thermoPct}%`;
+
+        const waterLayerH = addedWaterPct * 1.6;
+        document.getElementById('beaker-water').style.height = `${waterLayerH}%`;
+        document.getElementById('beaker-water').textContent = addedWaterPct > 2 ? `+${addedWaterPct}% H₂O` : '';
+        document.getElementById('beaker-milk').style.height = `${Math.max(45, 80 - waterLayerH * 0.5)}%`;
+
+        const statusBox = document.getElementById('sim-status-box');
+        const statusIcon = document.getElementById('sim-status-icon');
+        const statusTitle = document.getElementById('sim-status-title');
+        const statusDesc = document.getElementById('sim-status-desc');
+
+        if (addedWaterPct < 1.5) {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900';
+          statusIcon.textContent = '✅';
+          statusTitle.textContent = 'PURE MILK — Passes QC Standard';
+          statusDesc.textContent = 'Freezing point is within normal physiological cow milk range.';
+        } else if (addedWaterPct < 3.0) {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-amber-50 border-amber-200 text-amber-900';
+          statusIcon.textContent = '⚠️';
+          statusTitle.textContent = 'SUSPECT / BORDERLINE — Retest Recommended';
+          statusDesc.textContent = 'Slight elevation detected. Check for rinse water carryover in milking lines.';
+        } else {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-rose-50 border-rose-200 text-rose-900';
+          statusIcon.textContent = '🚨';
+          statusTitle.textContent = 'ADULTERATED — Added Water Detected';
+          statusDesc.textContent = `Exceeds 3% legal tolerance (${addedWaterPct.toFixed(1)}% estimated added water). Reject batch.`;
+        }
+      }
+
+      waterSlider.addEventListener('input', updateSimulator);
+      baselineSelect.addEventListener('change', updateSimulator);
+      updateSimulator();
+
+      /* ============================================================
+         3. PRACTICE LAB ENGINE (DIAGNOSTIC NUMERIC FEEDBACK)
+      ============================================================ */
+      let practiceMode = 'water';
+      let currentProblem = null;
+      let selectedVerdict = null;
+      let practiceStreak = 0;
+
+      const modeWaterBtn = document.getElementById('mode-water-btn');
+      const modeMolBtn = document.getElementById('mode-mol-btn');
+      const inputsModeA = document.getElementById('inputs-mode-a');
+      const inputsModeB = document.getElementById('inputs-mode-b');
+      const verdictBtns = document.querySelectorAll('.verdict-btn');
+      const feedbackBox = document.getElementById('practice-feedback');
+
+      function setPracticeMode(mode) {
+        practiceMode = mode;
+        if (mode === 'water') {
+          modeWaterBtn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          modeWaterBtn.classList.remove('text-slate-600');
+          modeMolBtn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+          modeMolBtn.classList.add('text-slate-600');
+          inputsModeA.classList.remove('is-hidden');
+          inputsModeB.classList.add('is-hidden');
+        } else {
+          modeMolBtn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          modeMolBtn.classList.remove('text-slate-600');
+          modeWaterBtn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+          modeWaterBtn.classList.add('text-slate-600');
+          inputsModeB.classList.remove('is-hidden');
+          inputsModeA.classList.add('is-hidden');
+        }
+        generateProblem();
+      }
+
+      modeWaterBtn.addEventListener('click', () => setPracticeMode('water'));
+      modeMolBtn.addEventListener('click', () => setPracticeMode('molality'));
+
+      verdictBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedVerdict = btn.dataset.verdict;
+          verdictBtns.forEach(b => b.classList.remove('border-sky-600', 'bg-sky-50', 'text-sky-800'));
+          btn.classList.add('border-sky-600', 'bg-sky-50', 'text-sky-800');
+        });
+      });
+
+      function generateProblem() {
+        feedbackBox.classList.add('is-hidden');
+        selectedVerdict = null;
+        verdictBtns.forEach(b => b.classList.remove('border-sky-600', 'bg-sky-50', 'text-sky-800'));
+        document.getElementById('input-water-pct').value = '';
+        document.getElementById('input-dtf').value = '';
+        document.getElementById('input-tf').value = '';
+
+        const sampleId = Math.floor(100 + Math.random() * 900);
+        document.getElementById('practice-badge').textContent = `QC Sample #${sampleId}`;
+
+        if (practiceMode === 'water') {
+          const tBase = -0.540;
+          const possiblePcts = [0, 1.5, 2.0, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0];
+          const pct = possiblePcts[Math.floor(Math.random() * possiblePcts.length)];
+          const tSample = +(tBase * (1 - pct / 100)).toFixed(3);
+          const verdict = pct >= 3.0 ? 'adulterated' : 'pure';
+          currentProblem = { mode: 'water', tBase, tSample, pct, verdict };
+
+          document.getElementById('practice-prompt').innerHTML =
+            `A raw milk tanker arrives at the dairy plant. The cryoscope records a freezing point of <strong class="font-mono text-sky-700">${tSample.toFixed(3)} °C</strong>. Using a standard pure milk baseline of <strong class="font-mono">−0.540 °C</strong>, calculate the <strong>% Added Water</strong> and determine the QC verdict.`;
+        } else {
+          const molalities = [0.22, 0.24, 0.25, 0.27, 0.29, 0.30];
+          const m = molalities[Math.floor(Math.random() * molalities.length)];
+          const dTf = +(KF_WATER * m).toFixed(3);
+          const tFinal = -dTf;
+          currentProblem = { mode: 'molality', m, dTf, tFinal };
+
+          document.getElementById('practice-prompt').innerHTML =
+            `A milk sample has an effective dissolved solute molality of <strong class="font-mono text-sky-700">${m.toFixed(2)} mol/kg</strong>. Given <strong class="font-mono">K<sub>f</sub> = 1.86 °C·kg/mol</strong>, calculate the freezing point depression (<strong>ΔT<sub>f</sub></strong>) and the final freezing point (<strong>T<sub>f</sub></strong>).`;
+        }
+      }
+
+      document.getElementById('new-problem-btn').addEventListener('click', generateProblem);
+
+      document.getElementById('show-hint-btn').addEventListener('click', () => {
+        feedbackBox.classList.remove('is-hidden');
+        feedbackBox.className = 'rounded-2xl p-5 border text-sm space-y-1 bg-sky-50 border-sky-200 text-sky-900';
+        if (practiceMode === 'water') {
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>. Substitute <code>T_base = −0.540</code> and <code>T_sample = ${currentProblem.tSample.toFixed(3)}</code>.`;
+        } else {
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> First find <code>ΔT_f = 1.86 × ${currentProblem.m.toFixed(2)}</code>. Then remember milk freezes <em>below</em> 0 °C, so <code>T_f = 0 − ΔT_f</code> (negative!).`;
+        }
+      });
+
+      function checkPracticeAnswer() {
+        feedbackBox.classList.remove('is-hidden');
+
+        if (practiceMode === 'water') {
+          const userVal = parseFloat(document.getElementById('input-water-pct').value);
+          if (isNaN(userVal) || !selectedVerdict) {
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-amber-50 border-amber-200 text-amber-900';
+            feedbackBox.innerHTML = '⚠️ Please enter your calculated <strong>% Added Water</strong> and select a <strong>QC Verdict</strong> first.';
+            return;
+          }
+
+          const numCorrect = Math.abs(userVal - currentProblem.pct) <= 0.3;
+          const verdictCorrect = selectedVerdict === currentProblem.verdict;
+
+          if (numCorrect && verdictCorrect) {
+            practiceStreak++;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">✅ Spot on! Both your calculation and QC verdict are correct.</p>
+              <p class="font-mono text-xs">((−0.540 − (${currentProblem.tSample.toFixed(3)})) / −0.540) × 100 = <strong>${currentProblem.pct.toFixed(1)}%</strong> → ${currentProblem.verdict.toUpperCase()}</p>
+              <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
+            document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
+          } else {
+            practiceStreak = 0;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            let diag = '';
+            if (userVal < 0) {
+              diag = 'It looks like a <strong>sign error</strong>! Because both T<sub>base</sub> and T<sub>sample</sub> are negative, dividing two negative numbers gives a <em>positive</em> % Added Water.';
+            } else if (!numCorrect && Math.abs(userVal - (100 - currentProblem.pct)) <= 1.0) {
+              diag = 'You calculated the <strong>% Pure Milk</strong> instead of <strong>% Added Water</strong>! Subtract your number from 100%.';
+            } else if (numCorrect && !verdictCorrect) {
+              diag = `Your math (${currentProblem.pct.toFixed(1)}%) is right, but check the QC threshold: samples with <strong>≥ 3%</strong> added water are flagged as Adulterated.`;
+            } else {
+              diag = `Check your subtraction: <code>(−0.540 − (${currentProblem.tSample.toFixed(3)})) = ${(currentProblem.tBase - currentProblem.tSample).toFixed(3)}</code>, then divide by <code>−0.540</code> and multiply by 100.`;
+            }
+
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">❌ Not quite — here's what to check:</p>
+              <p>${diag}</p>
+              <p class="font-mono text-xs bg-white/70 p-2 rounded-lg">Expected Answer: <strong>${currentProblem.pct.toFixed(1)}%</strong> (${currentProblem.verdict.toUpperCase()})</p>`;
+          }
+        } else {
+          const userDtf = parseFloat(document.getElementById('input-dtf').value);
+          const userTf = parseFloat(document.getElementById('input-tf').value);
+          if (isNaN(userDtf) || isNaN(userTf)) {
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-amber-50 border-amber-200 text-amber-900';
+            feedbackBox.innerHTML = '⚠️ Please fill in both <strong>ΔT<sub>f</sub></strong> and <strong>T<sub>f</sub></strong>.';
+            return;
+          }
+
+          const dtfOk = Math.abs(userDtf - currentProblem.dTf) <= 0.005;
+          const tfOk = Math.abs(userTf - currentProblem.tFinal) <= 0.005;
+
+          if (dtfOk && tfOk) {
+            practiceStreak++;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">✅ Exact! Great cryoscopy calculation.</p>
+              <p class="font-mono text-xs">ΔT<sub>f</sub> = 1.86 × ${currentProblem.m.toFixed(2)} = <strong>${currentProblem.dTf.toFixed(3)} °C</strong> → T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>
+              <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
+            document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
+          } else {
+            practiceStreak = 0;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            let diag = '';
+            if (dtfOk && userTf > 0 && Math.abs(userTf - currentProblem.dTf) <= 0.005) {
+              diag = 'Classic sign slip! Your ΔT<sub>f</sub> is right, but the final freezing point <strong>T<sub>f</sub></strong> must be <strong>negative</strong> (below 0 °C).';
+            } else {
+              diag = `Multiply K<sub>f</sub> (1.86) by molality (${currentProblem.m.toFixed(2)}) to get ΔT<sub>f</sub>, then put a negative sign in front for T<sub>f</sub>.`;
+            }
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">❌ Let's fix that step:</p>
+              <p>${diag}</p>
+              <p class="font-mono text-xs bg-white/70 p-2 rounded-lg">Expected: ΔT<sub>f</sub> = <strong>${currentProblem.dTf.toFixed(3)} °C</strong>, T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>`;
+          }
+        }
+      }
+
+      document.getElementById('check-practice-btn').addEventListener('click', checkPracticeAnswer);
+      generateProblem();
+
+      /* ============================================================
+         4. QUIZ ENGINE (8 DAIRY CRYOSCOPY QUESTIONS)
+      ============================================================ */
+      const QUIZ_DATA = [
+        {
+          q: "What is the standard reference freezing point of pure, unadulterated cow's milk?",
+          options: ["0.000 °C", "−0.540 °C", "−1.860 °C", "−4.000 °C"],
+          answer: 1,
+          explain: "Pure cow's milk freezes around −0.540 °C (range −0.525 to −0.550 °C) due to dissolved lactose and salts."
+        },
+        {
+          q: "When water is added to raw milk, what happens to its freezing point?",
+          options: [
+            "It rises closer to 0 °C",
+            "It drops lower (more negative)",
+            "It stays completely unchanged",
+            "It drops to −1.86 °C"
+          ],
+          answer: 0,
+          explain: "Adding water dilutes the dissolved solutes, reducing freezing point depression and pushing Tf closer to 0 °C."
+        },
+        {
+          q: "A milk sample freezes at −0.486 °C (baseline = −0.540 °C). What is the % Added Water?",
+          options: ["5.0%", "8.0%", "10.0%", "15.0%"],
+          answer: 2,
+          explain: "((−0.540 − (−0.486)) / −0.540) × 100 = (−0.054 / −0.540) × 100 = 10.0% added water."
+        },
+        {
+          q: "Which milk component contributes the MOST (~55%) to milk's freezing point depression?",
+          options: ["Milk fat globules", "Casein micelles", "Dissolved lactose", "Whey proteins"],
+          answer: 2,
+          explain: "Lactose is a small, fully dissolved solute responsible for ~55% of the freezing point depression."
+        },
+        {
+          q: "Why does skimming fat from milk have virtually NO effect on its freezing point?",
+          options: [
+            "Fat has a freezing point of 0 °C",
+            "Fat globules are suspended, not dissolved solutes",
+            "Fat reacts with lactose to balance molality",
+            "Fat increases the Kf constant"
+          ],
+          answer: 1,
+          explain: "Freezing point depression is a colligative property that depends strictly on dissolved particle concentration—suspended fat globules don't count."
+        },
+        {
+          q: "If a milk sample has a total solute molality of 0.25 mol/kg (Kf = 1.86 °C·kg/mol), what is its freezing point?",
+          options: ["−0.465 °C", "+0.465 °C", "−0.540 °C", "−0.372 °C"],
+          answer: 0,
+          explain: "ΔTf = 1.86 × 0.25 = 0.465 °C, so the freezing point Tf = 0 − 0.465 = −0.465 °C."
+        },
+        {
+          q: "A cryoscope reads −0.459 °C against a −0.540 °C baseline. How much water was added?",
+          options: ["10.0%", "12.0%", "15.0%", "18.5%"],
+          answer: 2,
+          explain: "((−0.540 − (−0.459)) / −0.540) × 100 = (−0.081 / −0.540) × 100 = 15.0% added water."
+        },
+        {
+          q: "Which laboratory instrument is specifically used in dairy plants to measure milk freezing point?",
+          options: ["Lactometer", "Butyrometer", "Thermistor Cryoscope", "Viscometer"],
+          answer: 2,
+          explain: "A thermistor cryoscope precisely supercools the milk sample and measures the freezing plateau to ±0.001 °C."
+        }
+      ];
+
+      let quizIndex = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      let mouseModeEnabled = true;
+
+      function clearOptionCharging() {
+        document.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('option-charging'));
+      }
+
+      function highlightChargingOption(idx) {
+        clearOptionCharging();
+        const btn = document.querySelector(`.quiz-opt-btn[data-index="${idx}"]`);
+        if (btn && !quizAnswered) btn.classList.add('option-charging');
+      }
+
+      function renderQuizQuestion() {
+        quizAnswered = false;
+        const item = QUIZ_DATA[quizIndex];
+        document.getElementById('quiz-counter').textContent = `Question ${quizIndex + 1} of ${QUIZ_DATA.length}`;
+        document.getElementById('quiz-score').textContent = quizScore;
+        document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / QUIZ_DATA.length) * 100}%`;
+        document.getElementById('quiz-question').textContent = item.q;
+        document.getElementById('quiz-feedback').classList.add('is-hidden');
+        document.getElementById('quiz-next-btn').classList.add('is-hidden');
+
+        const labels = ['A', 'B', 'C', 'D'];
+        const fingerIcons = ['☝️ 1', '✌️ 2', '🤟 3', '🖐️ 4'];
+        const container = document.getElementById('quiz-options');
+        container.innerHTML = '';
+
+        item.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition flex items-center justify-between gap-3';
+          btn.dataset.index = idx;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${labels[idx]}</span>
+              <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt}</span>
+            </div>
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 shrink-0">${fingerIcons[idx]}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (mouseModeEnabled && !quizAnswered) submitQuizAnswer(idx);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function submitQuizAnswer(selectedIdx) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        clearOptionCharging();
+
+        const item = QUIZ_DATA[quizIndex];
+        const isCorrect = selectedIdx === item.answer;
+        if (isCorrect) quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+
+        document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === item.answer) {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-rose-500', 'bg-rose-50');
+          } else {
+            btn.classList.add('opacity-50');
+          }
+        });
+
+        const fb = document.getElementById('quiz-feedback');
+        fb.classList.remove('is-hidden');
+        if (isCorrect) {
+          fb.className = 'rounded-2xl p-4 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
+          fb.innerHTML = `<strong>✅ Correct!</strong> ${item.explain}`;
+        } else {
+          fb.className = 'rounded-2xl p-4 border text-sm bg-rose-50 border-rose-200 text-rose-900';
+          fb.innerHTML = `<strong>❌ Incorrect.</strong> ${item.explain}`;
+        }
+
+        const nextBtn = document.getElementById('quiz-next-btn');
+        nextBtn.classList.remove('is-hidden');
+        nextBtn.textContent = quizIndex === QUIZ_DATA.length - 1
+          ? 'View Final Score (or 👍 Thumbs Up) →'
+          : 'Next Question (or 👍 Thumbs Up) →';
+      }
+
+      function nextQuizQuestion() {
+        if (!quizAnswered) return;
+        if (quizIndex < QUIZ_DATA.length - 1) {
+          quizIndex++;
+          renderQuizQuestion();
+        } else {
+          document.getElementById('quiz-active-view').classList.add('is-hidden');
+          document.getElementById('quiz-summary-view').classList.remove('is-hidden');
+          document.getElementById('summary-score-big').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+          const pct = (quizScore / QUIZ_DATA.length) * 100;
+          document.getElementById('summary-emoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '🔬';
+          document.getElementById('summary-subtitle').textContent =
+            pct >= 80 ? 'Dairy QC Master! You nailed cryoscopy and adulteration detection.' :
+            pct >= 50 ? 'Solid work! Review the Interactive Notes to sharpen any missed concepts.' :
+            'Keep practicing in the Practice Lab and try the Gesture Quiz again!';
+        }
+      }
+
+      document.getElementById('quiz-next-btn').addEventListener('click', nextQuizQuestion);
+      document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+        quizIndex = 0;
+        quizScore = 0;
+        document.getElementById('quiz-summary-view').classList.add('is-hidden');
+        document.getElementById('quiz-active-view').classList.remove('is-hidden');
+        renderQuizQuestion();
+      });
+
+      const toggleFallbackBtn = document.getElementById('toggle-fallback-btn');
+      toggleFallbackBtn.addEventListener('click', () => {
+        mouseModeEnabled = !mouseModeEnabled;
+        toggleFallbackBtn.textContent = mouseModeEnabled ? '🖱️ Mouse Mode: ON' : '🖱️ Mouse Mode: OFF';
+        toggleFallbackBtn.className = mouseModeEnabled
+          ? 'py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition'
+          : 'py-2.5 px-3.5 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs transition';
+      });
+
+      // Keyboard fallback shortcuts when on Quiz tab (1-4 to answer, Enter for Next)
+      document.addEventListener('keydown', (e) => {
+        if (activeTab !== 'quiz' || !mouseModeEnabled) return;
+        if (['1', '2', '3', '4'].includes(e.key) && !quizAnswered) {
+          submitQuizAnswer(parseInt(e.key, 10) - 1);
+        } else if (e.key === 'Enter' && quizAnswered) {
+          nextQuizQuestion();
+        }
+      });
+
+      renderQuizQuestion();
+
+      /* ============================================================
+         5. NATIVE WEBCAM + MEDIAPIPE HANDS GESTURE CONTROLLER
+      ============================================================ */
+      const videoEl = document.getElementById('webcam-video');
+      const canvasEl = document.getElementById('webcam-canvas');
+      const canvasCtx = canvasEl.getContext('2d');
+      const startCamBtn = document.getElementById('start-cam-btn');
+      const stopCamBtn = document.getElementById('stop-cam-btn');
+      const camPlaceholder = document.getElementById('cam-placeholder');
+      const camStatusPill = document.getElementById('cam-status-pill');
+      const gestureHud = document.getElementById('gesture-hud');
+      const gestureLabel = document.getElementById('gesture-label');
+      const gestureSub = document.getElementById('gesture-sub');
+      const holdRing = document.getElementById('hold-ring');
+      const camErrorBox = document.getElementById('cam-error-box');
+
+      const HAND_BONES = [
+        [0,1],[1,2],[2,3],[3,4],
+        [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20],[0,17]
+      ];
+
+      let mpHands = null;
+      let mediaStream = null;
+      let animFrameId = null;
+      let isCameraRunning = false;
+      let isSendingFrame = false;
+
+      let currentHeldGesture = null;
+      let holdStartTime = 0;
+      let gestureCooldownUntil = 0;
+      const HOLD_DURATION_MS = 1500;
+      const RING_CIRCUMFERENCE = 94.25;
+
+      function drawHandSkeleton(ctx, landmarks, w, h) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        HAND_BONES.forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
+          ctx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
+          ctx.stroke();
+        });
+
+        landmarks.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#0284C7';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        });
+      }
+
+      function classifyGesture(landmarks) {
+        const indexUp = landmarks[8].y < landmarks[6].y;
+        const middleUp = landmarks[12].y < landmarks[10].y;
+        const ringUp = landmarks[16].y < landmarks[14].y;
+        const pinkyUp = landmarks[20].y < landmarks[18].y;
+        const count = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
+        const thumbUp =
+          landmarks[4].y < landmarks[3].y &&
+          landmarks[4].y < landmarks[2].y &&
+          landmarks[4].y < landmarks[5].y - 0.03;
+
+        if (count === 0 && thumbUp) {
+          return { code: 'THUMBS_UP', label: '👍 Thumbs Up', sub: 'Hold to advance' };
+        }
+        if (count >= 1 && count <= 4) {
+          const optLetters = ['A', 'B', 'C', 'D'];
+          return {
+            code: `OPT_${count}`,
+            index: count - 1,
+            label: `${count} Finger${count > 1 ? 's' : ''}`,
+            sub: `Hold for Option ${optLetters[count - 1]}`
+          };
+        }
+        return null;
+      }
+
+      function updateHoldProgress(gesture) {
+        const now = performance.now();
+        if (now < gestureCooldownUntil) {
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        if (!gesture) {
+          currentHeldGesture = null;
+          holdStartTime = 0;
+          gestureLabel.textContent = 'Hand Ready';
+          gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        if (!quizAnswered && gesture.code === 'THUMBS_UP') {
+          gestureLabel.textContent = '👍 Detected';
+          gestureSub.textContent = 'Answer first (1–4 fingers)';
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+        if (quizAnswered && gesture.code.startsWith('OPT_')) {
+          gestureLabel.textContent = gesture.label;
+          gestureSub.textContent = 'Show 👍 for Next';
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        gestureLabel.textContent = gesture.label;
+        gestureSub.textContent = gesture.sub;
+
+        if (gesture.code.startsWith('OPT_')) {
+          highlightChargingOption(gesture.index);
+        } else {
+          clearOptionCharging();
+        }
+
+        if (currentHeldGesture !== gesture.code) {
+          currentHeldGesture = gesture.code;
+          holdStartTime = now;
+        }
+
+        const elapsed = now - holdStartTime;
+        const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+        holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        if (progress >= 1) {
+          gestureCooldownUntil = now + 1200;
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+
+          if (gesture.code.startsWith('OPT_') && !quizAnswered) {
+            submitQuizAnswer(gesture.index);
+          } else if (gesture.code === 'THUMBS_UP' && quizAnswered) {
+            nextQuizQuestion();
+          }
+        }
+      }
+
+      function onHandsResults(results) {
+        if (!isCameraRunning) return;
+        const w = videoEl.videoWidth || 640;
+        const h = videoEl.videoHeight || 480;
+        if (canvasEl.width !== w || canvasEl.height !== h) {
+          canvasEl.width = w;
+          canvasEl.height = h;
+        }
+
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, w, h);
+        canvasCtx.drawImage(results.image, 0, 0, w, h);
+
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+          const landmarks = results.multiHandLandmarks[0];
+          drawHandSkeleton(canvasCtx, landmarks, w, h);
+          const gesture = classifyGesture(landmarks);
+          updateHoldProgress(gesture);
+        } else {
+          gestureLabel.textContent = 'No Hand';
+          gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+        }
+        canvasCtx.restore();
+      }
+
+      async function processVideoLoop() {
+        if (!isCameraRunning) return;
+        if (videoEl.readyState >= 2 && mpHands && !isSendingFrame) {
+          isSendingFrame = true;
+          try {
+            await mpHands.send({ image: videoEl });
+          } catch (err) {
+            console.warn('MediaPipe frame skipped:', err);
+          } finally {
+            isSendingFrame = false;
+          }
+        }
+        animFrameId = requestAnimationFrame(processVideoLoop);
+      }
+
+      function stopCamera() {
+        isCameraRunning = false;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        videoEl.srcObject = null;
+        canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+        clearOptionCharging();
+        camPlaceholder.classList.remove('is-hidden');
+        gestureHud.classList.add('is-hidden');
+        stopCamBtn.classList.add('is-hidden');
+        startCamBtn.classList.remove('is-hidden');
+        camStatusPill.textContent = 'Camera Off';
+        camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      startCamBtn.addEventListener('click', async () => {
+        camErrorBox.classList.add('is-hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = '<strong>Webcam API unavailable:</strong> Open this page over <strong>HTTPS</strong> (GitHub Pages) or <code>localhost</code>. Mouse Mode &amp; keys 1–4 remain active!';
+          return;
+        }
+        if (typeof window.Hands === 'undefined') {
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = '<strong>MediaPipe library failed to load:</strong> Check your internet connection and refresh the page.';
+          return;
+        }
+
+        try {
+          camStatusPill.textContent = 'Starting...';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+            audio: false
+          });
+          videoEl.srcObject = mediaStream;
+          await videoEl.play();
+
+          if (!mpHands) {
+            mpHands = new window.Hands({
+              locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
+            });
+            mpHands.setOptions({
+              maxNumHands: 1,
+              modelComplexity: 1,
+              minDetectionConfidence: 0.7,
+              minTrackingConfidence: 0.6
+            });
+            mpHands.onResults(onHandsResults);
+          }
+
+          isCameraRunning = true;
+          camPlaceholder.classList.add('is-hidden');
+          gestureHud.classList.remove('is-hidden');
+          startCamBtn.classList.add('is-hidden');
+          stopCamBtn.classList.remove('is-hidden');
+          camStatusPill.textContent = '● Live Tracking';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+
+          processVideoLoop();
+        } catch (err) {
+          stopCamera();
+          camStatusPill.textContent = 'Camera Error';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = `<strong>Camera couldn't start:</strong> ${err.message || 'Permission denied.'} Ensure you are on <strong>HTTPS</strong> and no other app is using the camera. Mouse Mode remains active!`;
+        }
+      });
+
+      stopCamBtn.addEventListener('click', stopCamera);
     });
-
-    /* ============================================================
-       2. INTERACTIVE NOTES & CRYOSCOPE SIMULATOR MODULE
-    ============================================================ */
-    const KF_WATER = 1.86; // °C·kg/mol
-    const waterSlider = document.getElementById('water-slider');
-    const baselineSelect = document.getElementById('sim-baseline');
-
-    function updateSimulator() {
-      const addedWaterPct = parseFloat(waterSlider.value);
-      const tBase = parseFloat(baselineSelect.value);
-      // T_sample = T_base * (1 - addedWaterPct / 100)
-      const tSample = tBase * (1 - addedWaterPct / 100);
-      const dTf = Math.abs(tSample);
-      const molality = dTf / KF_WATER;
-
-      document.getElementById('sim-water-val').textContent = `${addedWaterPct.toFixed(1)}%`;
-      document.getElementById('sim-fp-val').textContent = `${tSample.toFixed(3)} °C`;
-      document.getElementById('sim-dtf-val').textContent = `${dTf.toFixed(3)} °C`;
-      document.getElementById('sim-mol-val').textContent = `${molality.toFixed(3)} m`;
-      document.getElementById('thermo-bottom-label').textContent = `${tBase.toFixed(3)} °C`;
-
-      // Thermometer bar rises as temperature approaches 0°C
-      const ratioToZero = 1 - (tSample / tBase); // 0 at pure, 1 at 0°C
-      const thermoPct = Math.min(100, Math.max(10, 10 + ratioToZero * 90));
-      document.getElementById('thermo-fill').style.height = `${thermoPct}%`;
-
-      // Beaker layers
-      const waterLayerH = addedWaterPct * 1.6; // visual scaling
-      document.getElementById('beaker-water').style.height = `${waterLayerH}%`;
-      document.getElementById('beaker-water').textContent = addedWaterPct > 2 ? `+${addedWaterPct}% H₂O` : '';
-      document.getElementById('beaker-milk').style.height = `${Math.max(45, 80 - waterLayerH * 0.5)}%`;
-
-      // QC Status Box
-      const statusBox = document.getElementById('sim-status-box');
-      const statusIcon = document.getElementById('sim-status-icon');
-      const statusTitle = document.getElementById('sim-status-title');
-      const statusDesc = document.getElementById('sim-status-desc');
-
-      if (addedWaterPct < 1.5) {
-        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900';
-        statusIcon.textContent = '✅';
-        statusTitle.textContent = 'PURE MILK — Passes QC Standard';
-        statusDesc.textContent = 'Freezing point is within normal physiological cow milk range.';
-      } else if (addedWaterPct < 3.0) {
-        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-amber-50 border-amber-200 text-amber-900';
-        statusIcon.textContent = '⚠️';
-        statusTitle.textContent = 'SUSPECT / BORDERLINE — Retest Recommended';
-        statusDesc.textContent = 'Slight elevation detected. Check for rinse water carryover in milking lines.';
-      } else {
-        statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-rose-50 border-rose-200 text-rose-900';
-        statusIcon.textCont
+  </script>
+</body>
+</html>
