@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question Bank · Freezing Point Depression</title>
+<style>
+:root{--bg:#f8fafc;--fg:#0f172a;--mut:#64748b;--card:#fff;--bd:#e2e8f0;--ok:#047857;--okbg:#ecfdf5}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#f1f5f9;--mut:#94a3b8;--card:#1e293b;--bd:#334155;--ok:#6ee7b7;--okbg:#064e3b}}
+body{margin:0;padding:24px;max-width:860px;margin-inline:auto;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin:0 0 20px}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin:0}small,.mut{color:var(--mut);font-weight:400}
+.q{border-top:1px solid var(--bd);padding-top:12px;margin-top:12px}ol{margin:6px 0;padding-left:28px}
+li.ok{color:var(--ok);background:var(--okbg);border-radius:6px;padding:0 6px;font-weight:600;list-style-position:inside}
+button{margin:8px 0;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+</style></head><body>
+<h1>🧊 Question Bank: Freezing Point Depression</h1>
+<p class="mut">Correct answers are highlighted. Edit questions in <b>question-bank.js</b>. Calculation sets show a sample; regenerate for new numbers.</p>
+<div id="bank"></div>
+<script src="question-bank.js"></script>
+<script>
+const box = document.getElementById('bank');
+if (!window.QUIZ_SETS) box.textContent = 'question-bank.js not found. Keep it in the same folder.';
+(window.QUIZ_SETS || []).forEach(st => {
+  const sec = document.createElement('section');
+  const draw = () => {
+    const qs = window.getSetQuestions(st);
+    sec.innerHTML = `<h2>${st.emoji} ${st.title} <small>${st.ref} · ${qs.length} questions</small></h2><p class="mut">${st.desc}</p>` +
+      (st.build ? '<button type="button">↻ Regenerate numbers</button>' : '') +
+      qs.map((q, i) => `<div class="q"><b>${i + 1}. ${q.q}</b><ol type="A">${q.options.map((o, j) => `<li class="${j === q.answer ? 'ok' : ''}">${o}</li>`).join('')}</ol><p class="mut">${q.explain}</p></div>`).join('');
+    const b = sec.querySelector('button'); if (b) b.onclick = draw;
+  };
+  draw(); box.appendChild(sec);
+});
+</script></body></html>
