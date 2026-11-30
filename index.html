@@ -48,10 +48,10 @@
     }
     .tab-panel.active {
       display: block;
-      animation: fadeIn 0.22s ease-out;
+      animation: fadeIn 0.15s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     input[type="range"] {
@@ -59,10 +59,15 @@
     }
     .option-charging {
       border-color: #0284C7 !important;
-      background-color: #E0F2FE !important;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+      background: linear-gradient(90deg, #BAE6FD var(--charge-pct, 0%), #F0F9FF var(--charge-pct, 0%)) !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+      transition: box-shadow 0.15s ease;
     }
-  </style>
+  
+  /* Single-row navbar polish */
+  .nav-btn { white-space: nowrap !important; padding: 0.45rem 0.7rem !important; font-size: 0.8125rem !important; }
+  #cold-room-btn { white-space: nowrap !important; }
+</style>
 <style>
   #preloader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#f8fafc 55%,#ede9fe);color:#0f172a;font-family:Inter,system-ui,sans-serif;transition:opacity .6s ease,visibility .6s ease}
   #preloader.pl-hide{opacity:0;visibility:hidden}
@@ -171,7 +176,7 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
@@ -189,7 +194,7 @@
       </div>
 
       <!-- 5-Tab Navigation -->
-      <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" aria-label="Main Tabs">
+      <nav class="flex flex-nowrap items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Main Tabs">
         <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
           ❄️ Interactive Notes
         </button>
@@ -206,6 +211,9 @@
           📖 User Guide
         </button>
       </nav>
+      <button type="button" id="cold-room-btn" title="Toggle Cold Room Dark Mode" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-sky-300 hover:bg-slate-800 border border-sky-500/30 shadow-sm transition shrink-0">
+        🌙❄️ Cold Room
+      </button>
     </div>
   </header>
 
@@ -592,7 +600,7 @@
               Check Answer
             </button>
             <button type="button" id="show-hint-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-              💡 Show Formula Hint
+              💡 Next Hint (1/3)
             </button>
           </div>
 
@@ -631,11 +639,14 @@
             </div>
 
             <!-- Live Gesture Overlay Badge -->
-            <div id="gesture-hud" class="is-hidden absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2.5">
-              <svg class="w-7 h-7 -rotate-90 shrink-0" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3.5" />
-                <circle id="hold-ring" cx="18" cy="18" r="15" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
-              </svg>
+            <div id="gesture-hud" class="is-hidden absolute top-3 left-3 z-20 bg-slate-900/90 backdrop-blur text-white px-3.5 py-2 rounded-2xl border border-sky-400/30 shadow-lg flex items-center gap-3">
+              <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3.5" />
+                  <circle id="hold-ring" cx="18" cy="18" r="15" fill="none" stroke="#38BDF8" stroke-width="3.8" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
+                </svg>
+                <span id="hold-pct" class="absolute text-[9px] font-mono font-extrabold text-sky-200">0%</span>
+              </div>
               <div>
                 <p id="gesture-label" class="text-xs font-bold leading-tight">No Hand</p>
                 <p id="gesture-sub" class="text-[10px] text-sky-300">Show 1–4 fingers</p>
@@ -995,6 +1006,8 @@
       let currentProblem = null;
       let selectedVerdict = null;
       let practiceStreak = 0;
+      let hintStep = 0;
+      const showHintBtn = document.getElementById('show-hint-btn');
 
       const modeWaterBtn = document.getElementById('mode-water-btn');
       const modeMolBtn = document.getElementById('mode-mol-btn');
@@ -1037,6 +1050,9 @@
       function generateProblem() {
         feedbackBox.classList.add('is-hidden');
         selectedVerdict = null;
+        hintStep = 0;
+        showHintBtn.textContent = '💡 Next Hint (1/3)';
+        showHintBtn.disabled = false;
         verdictBtns.forEach(b => b.classList.remove('border-sky-600', 'bg-sky-50', 'text-sky-800'));
         document.getElementById('input-water-pct').value = '';
         document.getElementById('input-dtf').value = '';
@@ -1069,14 +1085,25 @@
 
       document.getElementById('new-problem-btn').addEventListener('click', generateProblem);
 
-      document.getElementById('show-hint-btn').addEventListener('click', () => {
+      showHintBtn.addEventListener('click', () => {
+        if (hintStep >= 3) return;
+        hintStep++;
         feedbackBox.classList.remove('is-hidden');
-        feedbackBox.className = 'rounded-2xl p-5 border text-sm space-y-1 bg-sky-50 border-sky-200 text-sky-900';
-        if (practiceMode === 'water') {
-          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>. Substitute <code>T_base = −0.550</code> and <code>T_sample = ${currentProblem.tSample.toFixed(3)}</code>.`;
-        } else {
-          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> First find <code>ΔT_f = i × K_f × m = 1 × 1.853 × ${currentProblem.m.toFixed(2)}</code>. Then remember milk freezes <em>below</em> 0 °C, so <code>T_f = 0 − ΔT_f</code> (negative!).`;
-        }
+        feedbackBox.className = 'rounded-2xl p-5 border text-sm space-y-1.5 bg-sky-50 border-sky-200 text-sky-900';
+        const steps = practiceMode === 'water'
+          ? [
+              `<strong>Hint 1/3 (Formula):</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>`,
+              `<strong>Hint 2/3 (Numerator):</strong> <code>T_base − T_sample = −0.550 − (${currentProblem.tSample.toFixed(3)}) = ${(currentProblem.tBase - currentProblem.tSample).toFixed(3)} °C</code>`,
+              `<strong>Hint 3/3 (Final Step &amp; QC):</strong> Divide <code>${(currentProblem.tBase - currentProblem.tSample).toFixed(3)}</code> by <code>−0.550</code>, multiply by <code>100</code>. Samples with <strong>≥ 3%</strong> added water are <em>Adulterated</em>.`
+            ]
+          : [
+              `<strong>Hint 1/3 (Van't Hoff factor, i):</strong> For milk's dissolved non-electrolyte solutes here, <code>i = 1</code>.`,
+              `<strong>Hint 2/3 (Cryoscopic constant, K<sub>f</sub>):</strong> Water's constant is <code>K_f = 1.853 °C·kg/mol</code>.`,
+              `<strong>Hint 3/3 (Molality &amp; Sign):</strong> Multiply <code>1 × 1.853 × ${currentProblem.m.toFixed(2)}</code> to get <code>ΔT_f</code>, then apply a negative sign (<code>T_f = 0 − ΔT_f</code>) because milk freezes below 0 °C.`
+            ];
+        feedbackBox.innerHTML = steps.slice(0, hintStep).map(s => `<p>💡 ${s}</p>`).join('');
+        showHintBtn.textContent = hintStep < 3 ? `💡 Next Hint (${hintStep + 1}/3)` : '💡 All Hints Shown (3/3)';
+        if (hintStep >= 3) showHintBtn.disabled = true;
       });
 
       function checkPracticeAnswer() {
@@ -1177,6 +1204,7 @@
       const SETS = window.QUIZ_SETS || [];
       let currentSet = null, currentSetIndex = 0, currentItem = null, currentQuestions = [], quizView = 'menu';
       const bestScores = {};
+      window.addEventListener('quiz-hint', () => { if (quizView === 'quiz' && !quizAnswered) { quizScore = Math.max(0, quizScore - 1); document.getElementById('quiz-score').textContent = quizScore; } });
       const refTag = it => it.ref ? ` <em class="text-xs opacity-70">📖 ${it.ref}</em>` : '';
 
       function shuffle(a) {
@@ -1222,19 +1250,25 @@
       }
 
       function clearOptionCharging() {
-        document.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('option-charging'));
+        document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+          b.classList.remove('option-charging');
+          b.style.removeProperty('--charge-pct');
+        });
       }
 
-      function highlightChargingOption(idx) {
+      function highlightChargingOption(idx, progress = 0) {
         clearOptionCharging();
         const btn = document.querySelector(`.quiz-opt-btn[data-index="${idx}"]`);
-        if (btn && !quizAnswered) btn.classList.add('option-charging');
+        if (btn && !quizAnswered) {
+          btn.classList.add('option-charging');
+          btn.style.setProperty('--charge-pct', `${Math.round(progress * 100)}%`);
+        }
       }
 
       function renderQuizQuestion() {
         quizAnswered = false;
         const item = currentItem = pickItem(currentQuestions[quizIndex]);
-        window.dispatchEvent(new Event('quiz-next'));
+        window.dispatchEvent(new CustomEvent('quiz-next', { detail: { options: item.options, answer: item.answer, ref: item.ref } }));
         document.getElementById('quiz-counter').textContent = `Question ${quizIndex + 1} of ${currentQuestions.length}`;
         document.getElementById('quiz-score').textContent = quizScore;
         document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / currentQuestions.length) * 100}%`;
@@ -1375,6 +1409,7 @@
       const gestureLabel = document.getElementById('gesture-label');
       const gestureSub = document.getElementById('gesture-sub');
       const holdRing = document.getElementById('hold-ring');
+      const holdPctEl = document.getElementById('hold-pct');
       const camErrorBox = document.getElementById('cam-error-box');
 
       const HAND_BONES = [
@@ -1454,6 +1489,8 @@
         const now = performance.now();
         if (now < gestureCooldownUntil) {
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
           return;
         }
@@ -1464,6 +1501,8 @@
           gestureLabel.textContent = 'Hand Ready';
           gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
           return;
         }
@@ -1473,6 +1512,8 @@
           gestureSub.textContent = 'Answer first (1–4 fingers)';
           currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
           return;
         }
@@ -1481,18 +1522,14 @@
           gestureSub.textContent = 'Show 👍 for Next';
           currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
           return;
         }
 
         gestureLabel.textContent = gesture.label;
         gestureSub.textContent = gesture.sub;
-
-        if (gesture.code.startsWith('OPT_')) {
-          highlightChargingOption(gesture.index);
-        } else {
-          clearOptionCharging();
-        }
 
         if (currentHeldGesture !== gesture.code) {
           currentHeldGesture = gesture.code;
@@ -1502,11 +1539,21 @@
         const elapsed = now - holdStartTime;
         const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
         holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+        holdRing.setAttribute('stroke', progress > 0.75 ? '#10B981' : '#38BDF8');
+        if (holdPctEl) holdPctEl.textContent = `${Math.round(progress * 100)}%`;
+
+        if (gesture.code.startsWith('OPT_')) {
+          highlightChargingOption(gesture.index, progress);
+        } else {
+          clearOptionCharging();
+        }
 
         if (progress >= 1) {
           gestureCooldownUntil = now + 1200;
           currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
 
           if (gesture.code.startsWith('OPT_') && !quizAnswered) {
@@ -1545,6 +1592,8 @@
           gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
           currentHeldGesture = null;
           holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          holdRing.setAttribute('stroke', '#38BDF8');
+          if (holdPctEl) holdPctEl.textContent = '0%';
           clearOptionCharging();
         }
         canvasCtx.restore();
@@ -1673,8 +1722,8 @@
   var save = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, load = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   function mk(id, style) { var d = document.createElement('div'); d.id = id; d.style.cssText = style; document.body.appendChild(d); return d; }
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var BADGES = { perfect: ['🏆', 'Perfect Score'], detective: ['🕵️', 'Water Detective'], combo: ['🔥', 'Hot Streak'], master: ['🎓', 'Cryo Master'], mixer: ['🎲', 'Challenger'], explorer: ['🧭', 'Explorer'] };
-  var earned = JSON.parse(load('cryoBadges') || '{}'), doneSets = JSON.parse(load('cryoSets') || '{}');
+  var BADGES = { perfect: ['🏆', 'Perfect Score'], detective: ['🕵️', 'Water Detective'], combo: ['🔥', 'Hot Streak'], master: ['🎓', 'Cryo Master'], mixer: ['🎲', 'Challenger'], explorer: ['🧭', 'Explorer'], masterMoo: ['🐮', 'Master Moo'] };
+  var earned = {}, doneSets = {}; try { localStorage.removeItem('cryoBadges'); localStorage.removeItem('cryoSets'); } catch (e) {}
   var toast = mk('ex-toast', 'position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:10001;background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font:700 14px system-ui;transition:transform .4s;pointer-events:none;white-space:nowrap');
   function say(t) { toast.textContent = t; toast.style.transform = 'translateX(-50%) translateY(0)'; clearTimeout(say.t); say.t = setTimeout(function () { toast.style.transform = 'translateX(-50%) translateY(-90px)'; }, 2600); }
   function shelf() {
@@ -1686,7 +1735,8 @@
       return '<span title="' + BADGES[k][1] + '" class="text-xs font-bold px-2.5 py-1 rounded-full border ' + (on ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400') + '" style="' + (on ? '' : 'filter:grayscale(1);opacity:.7') + '">' + BADGES[k][0] + ' ' + BADGES[k][1] + '</span>';
     }).join('');
   }
-  function unlockBadge(k) { if (earned[k]) return; earned[k] = 1; save('cryoBadges', JSON.stringify(earned)); say('🏅 Badge unlocked: ' + BADGES[k][1]); shelf(); }
+  function unlockBadge(k) { if (earned[k]) return; earned[k] = 1; say('🏅 Badge unlocked: ' + BADGES[k][1]); shelf(); }
+  window.__unlockBadge = unlockBadge;
   shelf();
 
   function snow(n, burst, emo, big) {
@@ -1699,6 +1749,7 @@
       document.body.appendChild(f); setTimeout(function (el) { el.remove(); }, burst ? 3600 : 11000, f);
     }
   }
+  window.__snow = snow;
 
   // Streak combo, vibration, badges
   var streak = 0; window.__streak = 0;
@@ -1712,7 +1763,7 @@
   window.addEventListener('quiz-summary', function (e) {
     var d = e.detail || {}; streak = 0; window.__streak = 0; combo.style.opacity = 0;
     if (d.score === d.total) { unlockBadge('perfect'); if (!still) snow(45, true, ['🎉', '✨', '🥛', '❄️'], true); if (d.set === 'water') unlockBadge('detective'); }
-    doneSets[d.set] = 1; save('cryoSets', JSON.stringify(doneSets));
+    doneSets[d.set] = 1;
     if (d.set === 'mixed') unlockBadge('mixer');
     if (['mix', 'concepts', 'normal', 'uses', 'water', 'calc'].every(function (k) { return doneSets[k]; })) unlockBadge('master');
   });
@@ -1748,7 +1799,8 @@
   var css = document.createElement('style');
   css.textContent = '#quiz-feedback{display:none!important}.ice-crystal{position:absolute;color:#e0f2fe;text-shadow:0 0 6px #38bdf8;animation:icePop .6s ease-out both}@keyframes icePop{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:scale(1) rotate(0);opacity:.95}}' +
     '.cow-bounce{animation:cowB .6s ease}@keyframes cowB{30%{transform:translateY(-18px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}' +
-    '.cow-shake{animation:cowS .5s ease}@keyframes cowS{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}';
+    '.cow-shake{animation:cowS .5s ease}@keyframes cowS{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}' +
+    '.cow-shiver{animation:cowSh .18s linear infinite;filter:drop-shadow(0 0 8px #38bdf8)}@keyframes cowSh{0%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-2px,1px) rotate(-2deg)}}';
   document.head.appendChild(css);
 
   /* ---------- Ice crystal freeze test (simulator beaker) ---------- */
@@ -1772,16 +1824,17 @@
     function reset() { cancelAnimationFrame(raf); crystals.forEach(function (c) { c.remove(); }); crystals = []; frost.style.opacity = 0; read.textContent = ''; btn.textContent = '🧊 Freeze test'; btn.disabled = false; }
     function run() {
       reset(); btn.disabled = true; btn.textContent = 'Cooling…';
+      window.dispatchEvent(new Event('cryo-freeze-start'));
       var tf = parseFloat(document.getElementById('sim-fp-val').textContent), water = parseFloat(document.getElementById('sim-water-val').textContent) || 0;
       var t0 = 1.0, tEnd = tf - 0.22, DUR = 5500, st = performance.now(), nuc = null;
       (function step(now) {
         var p = Math.min((now - st) / DUR, 1), temp = t0 + (tEnd - t0) * p, below = Math.max(0, Math.min(1, (tf - temp) / 0.2));
-        if (temp <= tf && nuc === null) { nuc = temp; if (window.__play) window.__play('clink'); }
+        if (temp <= tf && nuc === null) { nuc = temp; if (window.__play) window.__play('clink'); window.dispatchEvent(new CustomEvent('cryo-freeze-nuc', { detail: tf })); }
         var want = Math.round(below * 28); while (crystals.length < want) spawn();
         frost.style.opacity = below * 0.7;
         read.textContent = '🌡 ' + f3(temp) + (nuc !== null ? '\n❄ First crystals at ' + f3(nuc) : '');
         if (p < 1) raf = requestAnimationFrame(step);
-        else { btn.disabled = false; btn.textContent = '↻ Melt & retry'; if (water > 0) read.textContent += '\n💧 Added water: freezes at a warmer temperature'; }
+        else { btn.disabled = false; btn.textContent = '↻ Melt & retry'; window.dispatchEvent(new Event('cryo-freeze-done')); if (water > 0) read.textContent += '\n💧 Added water: freezes at a warmer temperature'; }
       })(st);
     }
     btn.addEventListener('click', run);
@@ -1796,29 +1849,232 @@
   document.body.appendChild(cw);
   var cow = cw.querySelector('#cow'), fx = cw.querySelector('#cow-fx'), say = cw.querySelector('#cow-say'), tm, lastExplain = '';
   function speak(t, ms) { say.textContent = t; say.style.opacity = 1; clearTimeout(tm); tm = setTimeout(function () { say.style.opacity = 0; }, ms || 4000); }
-  function act(cls, emo) { cow.classList.remove('cow-bounce', 'cow-shake'); void cow.offsetWidth; cow.classList.add(cls); fx.textContent = emo; setTimeout(function () { fx.textContent = ''; }, 1500); }
+  function act(cls, emo, keep) {
+    cow.classList.remove('cow-bounce', 'cow-shake', 'cow-shiver');
+    void cow.offsetWidth;
+    if (cls) cow.classList.add(cls);
+    fx.textContent = emo || '';
+    if (!keep) setTimeout(function () { fx.textContent = ''; }, 1500);
+  }
   setInterval(function () {
-    var p = document.getElementById('tab-quiz'), on = !!(p && p.classList.contains('active') && !document.getElementById('preloader'));
+    var pq = document.getElementById('tab-quiz'), pn = document.getElementById('tab-notes');
+    var onQuiz = !!(pq && pq.classList.contains('active')), onNotes = !!(pn && pn.classList.contains('active'));
+    var on = (onQuiz || onNotes) && !document.getElementById('preloader');
     var was = cw.style.display !== 'none'; cw.style.display = on ? 'flex' : 'none';
-    if (on && !was) speak('Moo! Pick a set and I will cheer you on! 🐄', 4500);
+    if (onQuiz && !was) speak('Moo! Pick a set and I will cheer you on! 🐄', 4500);
   }, 400);
   cow.style.pointerEvents = 'auto'; cow.style.cursor = 'pointer';
   cow.setAttribute('role', 'button'); cow.setAttribute('tabindex', '0'); cow.setAttribute('aria-label', 'Tap the cow');
-  function moo(e) { e.stopPropagation(); act('cow-bounce', '🎵'); speak('Mooooo! 🐄', 2500); if (window.__play) window.__play('moo'); }
+  var cowClicks = 0, cowClickTm;
+  function moo(e) {
+    e.stopPropagation();
+    cowClicks++;
+    clearTimeout(cowClickTm);
+    cowClickTm = setTimeout(function () { cowClicks = 0; }, 2500);
+    if (cowClicks >= 5) {
+      cowClicks = 0;
+      act('cow-bounce', '👑');
+      speak('🐮 MOO-STERPIECE! You unlocked the secret Master Moo badge! 🎉', 5000);
+      if (window.__unlockBadge) window.__unlockBadge('masterMoo');
+      if (window.__snow) window.__snow(55, true, ['🐮', '🎉', '✨', '🥛', '❄️'], true);
+      if (window.__play) window.__play('moo', 1.35);
+      return;
+    }
+    act('cow-bounce', '🎵');
+    speak('Mooooo! 🐄', 2500);
+    if (window.__play) window.__play('moo', 1.0);
+  }
   cow.addEventListener('click', moo);
   cow.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moo(e); } });
+  window.addEventListener('cryo-freeze-start', function () { act('cow-shiver', '🥶', true); speak('Brrr! Supercooling the milk… ❄️', 5500); });
+  window.addEventListener('cryo-freeze-nuc', function () { fx.textContent = '❄️'; speak('Snap! Ice crystals are forming! 🧊', 3000); });
+  window.addEventListener('cryo-freeze-done', function () { cow.classList.remove('cow-shiver'); act('cow-bounce', '🧊'); });
+  window.__cow = { speak: speak, act: act };
   var PRAISE = ['Moo-velous! 🎉', 'Udderly correct!', 'Cream of the crop! 🥛', 'Nice one!'];
   window.addEventListener('quiz-explain', function (e) { lastExplain = e.detail || {}; });
   window.addEventListener('quiz-next', function () { clearTimeout(tm); say.style.opacity = 0; });
   window.addEventListener('quiz-answer', function (e) {
     var d = lastExplain, info = (d.explain || '') + (d.ref ? ' 📖 ' + d.ref : '');
-    if (e.detail) { var s = window.__streak || 0; act('cow-bounce', '✨'); speak('✅ ' + (s >= 3 ? 'Hot streak ×' + s + '! 🔥 ' : PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' ') + info, 25000); }
-    else { act('cow-shake', '💧'); speak('❌ Not quite. The answer is “' + d.answerText + '”. ' + info, 25000); }
+    if (e.detail) {
+      var s = window.__streak || 0;
+      act('cow-bounce', s >= 3 ? '🔥' : '✨');
+      if (window.__play) window.__play('moo', s >= 3 ? 1.45 : 1.25);
+      speak('✅ ' + (s >= 3 ? 'Hot streak ×' + s + '! 🔥 ' : PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' ') + info, 25000);
+    } else {
+      act('cow-shake', '🤔');
+      if (window.__play) window.__play('moo', 0.72);
+      speak('❌ Hmm, not quite! The answer is “' + d.answerText + '”. ' + info, 25000);
+    }
   });
   window.addEventListener('quiz-summary', function (e) {
     var d = e.detail || {}; act('cow-bounce', '🎉');
     speak(d.score === d.total ? 'Perfect! Moo-velous! 🏆' : 'You got ' + d.score + '/' + d.total + '. Pick another set! 🐄', 6000);
   });
+})();
+</script>
+<script>
+(function () {
+  var play = function (n, a) { if (window.__play) window.__play(n, a); };
+  var $ = function (id) { return document.getElementById(id); };
+  var f3 = function (n) { return (n < 0 ? '−' : '+') + Math.abs(n).toFixed(3) + ' °C'; };
+  var C = window.__cow || { speak: function () {}, act: function () {} };
+
+  /* ===== 1. Cow hints (tap the cow during a question) ===== */
+  var qs = { active: false, used: 0, wrong: [], options: [], ref: '' }, tipShown = false;
+  window.addEventListener('quiz-next', function (e) {
+    var d = e.detail || {}; qs.active = true; qs.used = 0; qs.options = d.options || []; qs.ref = d.ref || '';
+    qs.wrong = qs.options.map(function (_, i) { return i; }).filter(function (i) { return i !== d.answer; }).sort(function () { return Math.random() - 0.5; });
+    if (!tipShown) { tipShown = true; C.speak('Stuck? Tap me for a hint! Each hint costs 1 point. 🐄', 5000); }
+  });
+  ['quiz-answer', 'quiz-summary'].forEach(function (ev) { window.addEventListener(ev, function () { qs.active = false; }); });
+  var cowEl = document.getElementById('cow');
+  if (cowEl) cowEl.parentElement.parentElement.addEventListener('click', function (e) {
+    if (!e.target.closest('#cow') || !qs.active || $('quiz-active-view').classList.contains('is-hidden')) return;
+    e.stopPropagation();
+    if (qs.used >= 3) { C.speak('No more hints for this one! 🐄', 2500); return; }
+    qs.used++; window.dispatchEvent(new Event('quiz-hint'));
+    var msg;
+    if (qs.used === 2) msg = '💡 Hint 2 (−1 point): look at ' + (qs.ref || 'your lecture notes') + '.';
+    else {
+      var i = qs.wrong.pop(), b = document.querySelectorAll('.quiz-opt-btn')[i];
+      if (b) { b.style.opacity = '.35'; b.style.textDecoration = 'line-through'; }
+      msg = '💡 Hint ' + qs.used + ' (−1 point): it is NOT “' + qs.options[i] + '”.';
+    }
+    C.speak(msg + (qs.used < 3 ? ' Tap me for another hint.' : ''), 12000); C.act('cow-bounce', '💡'); play('moo', 1.7);
+  }, true);
+
+  /* ===== 2. Compare two samples ===== */
+  var fz = $('freeze-btn'), ov = null;
+  function cmpBeaker(id, label) {
+    return '<div id="' + id + '" style="text-align:center"><div style="font-size:12px;color:#64748b">' + label + '</div>' +
+      '<div style="position:relative;width:96px;height:120px;margin:6px auto;overflow:hidden;border:4px solid #0284c7;border-top-width:2px;border-radius:6px 6px 24px 24px;background:#dbeafe">' +
+      '<div class="cmp-milk" style="position:absolute;left:0;right:0;bottom:0;height:70%;background:#fffdf7"></div><div class="cmp-ice" style="position:absolute;inset:0;pointer-events:none"></div></div>' +
+      '<div class="cmp-fp" style="font:800 14px ui-monospace,monospace"></div></div>';
+  }
+  function openCompare() {
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'cmp-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:10003;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px';
+      ov.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:20px;max-width:560px;width:100%;padding:20px;font:600 14px system-ui;max-height:92vh;overflow:auto">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">⚖️ Compare Two Samples</b><button type="button" id="cmp-x" style="font-size:18px;cursor:pointer;background:none;border:0">✕</button></div>' +
+        '<p style="color:#64748b;font-size:12px;margin:4px 0 12px">A is the reference (pure milk). Choose how much water the farmer added to B, then freeze both and see which crystallises first.</p>' +
+        '<label>💧 Water added to B: <b id="cmp-pct"></b><input id="cmp-r" type="range" min="0" max="30" step="0.5" style="width:100%"></label>' +
+        '<div style="display:flex;gap:24px;justify-content:center;margin:14px 0">' + cmpBeaker('cmp-A', 'A · Reference') + cmpBeaker('cmp-B', 'B · Farmer’s milk') + '</div>' +
+        '<div id="cmp-temp" style="text-align:center;font:800 15px ui-monospace,monospace;color:#0369a1"></div>' +
+        '<p id="cmp-msg" style="text-align:center;min-height:4.2em;white-space:pre-line;margin:8px 0;font-size:13px"></p>' +
+        '<div style="text-align:center"><button type="button" id="cmp-go" style="padding:10px 18px;border-radius:12px;background:#0284c7;color:#fff;font-weight:800;border:0;cursor:pointer">🧊 Freeze both</button></div></div>';
+      document.body.appendChild(ov); setup();
+    }
+    ov.style.display = 'flex'; var w = parseFloat(($('sim-water-val') || {}).textContent); $('cmp-r').value = isNaN(w) ? 10 : Math.min(30, w); sync();
+  }
+  var raf = 0, crystals = [];
+  function base() { return parseFloat($('sim-baseline').value) || -0.522; }
+  function sync() {
+    cancelAnimationFrame(raf); ov.querySelectorAll('.cmp-ice').forEach(function (n) { n.innerHTML = ''; }); crystals = [[], []];
+    var pct = parseFloat($('cmp-r').value), b = base();
+    $('cmp-pct').textContent = pct.toFixed(1) + '%';
+    ov.querySelector('#cmp-A .cmp-fp').textContent = f3(b); ov.querySelector('#cmp-B .cmp-fp').textContent = f3(b * (1 - pct / 100));
+    ov.querySelector('#cmp-B .cmp-milk').style.background = 'rgba(255,253,247,' + (1 - pct / 55) + ')';
+    $('cmp-temp').textContent = '🌡 +1.000 °C'; $('cmp-msg').textContent = ''; $('cmp-go').disabled = false; $('cmp-go').textContent = '🧊 Freeze both';
+  }
+  function setup() {
+    $('cmp-x').onclick = function () { cancelAnimationFrame(raf); ov.style.display = 'none'; };
+    ov.addEventListener('click', function (e) { if (e.target === ov) $('cmp-x').click(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.style.display === 'flex') $('cmp-x').click(); });
+    $('cmp-r').addEventListener('input', sync);
+    $('cmp-go').onclick = function () {
+      sync(); this.disabled = true; this.textContent = 'Cooling…';
+      var pct = parseFloat($('cmp-r').value), fa = base(), fb2 = fa * (1 - pct / 100), fp = [fa, fb2], names = ['A', 'B'];
+      var t0 = 1, tEnd = Math.min(fa, fb2) - 0.22, DUR = 6500, st = performance.now(), nuc = [null, null], first = false;
+      (function step(now) {
+        var p = Math.min((now - st) / DUR, 1), temp = t0 + (tEnd - t0) * p;
+        $('cmp-temp').textContent = '🌡 ' + f3(temp);
+        [0, 1].forEach(function (k) {
+          var below = Math.max(0, Math.min(1, (fp[k] - temp) / 0.2));
+          if (temp <= fp[k] && nuc[k] === null) {
+            nuc[k] = temp; play('clink');
+            if (!first) { first = true; $('cmp-msg').textContent = pct === 0 ? '🏁 Both start crystallising at the same temperature!' : '🏁 Sample ' + names[k] + ' crystallised first, at ' + f3(temp) + '!'; }
+          }
+          var box = ov.querySelector('#cmp-' + names[k] + ' .cmp-ice'), want = Math.round(below * 16);
+          while (crystals[k].length < want) {
+            var c = document.createElement('span'); c.className = 'ice-crystal'; c.textContent = ['❄', '✦', '❅', '❆'][Math.floor(Math.random() * 4)];
+            c.style.cssText = 'left:' + (Math.random() * 80) + '%;top:' + (10 + Math.random() * 75) + '%;font-size:' + (10 + Math.random() * 14) + 'px'; box.appendChild(c); crystals[k].push(c);
+          }
+        });
+        if (p < 1) raf = requestAnimationFrame(step);
+        else {
+          play('freeze'); $('cmp-go').disabled = false; $('cmp-go').textContent = '↻ Freeze again';
+          $('cmp-msg').textContent += '\n' + (pct === 0 ? 'Same freezing point, so B is pure milk.' : 'B froze at ' + f3(fb2) + ', A at ' + f3(fa) + '. Warmer freezing point means added water: ((A − B) / A) × 100 = ' + pct.toFixed(1) + '%.');
+        }
+      })(st);
+    };
+  }
+  if (fz) {
+    var cb = document.createElement('button'); cb.type = 'button'; cb.id = 'compare-btn';
+    cb.className = 'mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white'; cb.textContent = '⚖️ Compare samples';
+    fz.insertAdjacentElement('afterend', cb); cb.addEventListener('click', openCompare);
+  }
+
+  /* ===== 3. Easter-egg sounds ===== */
+  var body = document.body, cold = body.classList.contains('cold-room');
+  new MutationObserver(function () { var n = body.classList.contains('cold-room'); if (n !== cold) { cold = n; play(n ? 'coldOn' : 'coldOff'); } }).observe(body, { attributes: true, attributeFilter: ['class'] });
+  [['ee-blizzard', 'blizzard'], ['ee-gold-banner', 'gold']].forEach(function (p) {
+    var el = $(p[0]); if (!el) return; var on = false;
+    new MutationObserver(function () { var n = el.classList.contains('show'); if (n && !on) play(p[1]); on = n; }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  var tg = $('team-grid'); if (tg) tg.addEventListener('dblclick', function (e) { if (e.target.closest('#team-grid > div')) play('salute'); });
+
+  /* ===== 4. Page tour ===== */
+  var STEPS = [
+    { tab: 'notes', sel: 'nav[aria-label="Main Tabs"]', t: 'Hi, I’m Moo, your guide! These tabs hold the notes, calculators, practice and the gesture quiz.' },
+    { tab: 'notes', sel: '#water-slider', t: 'Drag this slider to add water to the milk and watch its freezing point rise.' },
+    { tab: 'notes', sel: '#freeze-btn', t: 'Press Freeze test to watch ice crystals form. Diluted milk freezes sooner!' },
+    { tab: 'notes', sel: '#compare-btn', t: 'Compare puts two milks side by side. Which one crystallises first?' },
+    { tab: 'practice', sel: '#show-hint-btn', t: 'Stuck on a calculation? Ask for hints one at a time.' },
+    { tab: 'quiz', sel: '#quiz-set-grid', t: 'Pick a question set. Answer with the mouse, keys 1–4, or finger gestures through your camera. Tap me for hints!' },
+    { tab: 'quiz', sel: '#cold-room-btn', t: 'Cold Room switches the whole page to dark mode.' },
+    { tab: 'quiz', sel: '#snd-toggle', t: 'Sound on or off lives here. Have fun! 🐄' }
+  ];
+  var spot, card, idx = 0, cur = null, TK = 'cryoTourDone';
+  function place() {
+    if (!spot || !cur) return; var r = cur.getBoundingClientRect();
+    if (!r.width) { spot.style.opacity = 0; return; }
+    spot.style.cssText += ';opacity:1;left:' + (r.left - 8) + 'px;top:' + (r.top - 8) + 'px;width:' + (r.width + 16) + 'px;height:' + (r.height + 16) + 'px';
+  }
+  function end() { if (spot) { spot.remove(); card.remove(); spot = card = cur = null; } try { localStorage.setItem(TK, '1'); } catch (e) {} var nb = document.querySelector('[data-tab="notes"]'); if (nb) nb.click(); }
+  function show(i) {
+    idx = i; var st = STEPS[i], tb = document.querySelector('[data-tab="' + st.tab + '"]'), pn = $('tab-' + st.tab);
+    if (tb && pn && !pn.classList.contains('active')) tb.click();
+    setTimeout(function () {
+      cur = document.querySelector(st.sel) || pn; if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setTimeout(place, 400);
+    }, 260);
+    card.querySelector('#tour-t').textContent = (i + 1) + '/' + STEPS.length + ' · ' + st.t;
+    card.querySelector('#tour-back').style.visibility = i ? 'visible' : 'hidden';
+    card.querySelector('#tour-next').textContent = i === STEPS.length - 1 ? 'Done ✓' : 'Next →';
+    play('moo', 1.6);
+  }
+  function startTour() {
+    if (spot) return;
+    spot = document.createElement('div'); spot.style.cssText = 'position:fixed;z-index:10002;pointer-events:none;border-radius:14px;box-shadow:0 0 0 4px #38bdf8,0 0 0 9999px rgba(15,23,42,.6);transition:all .3s;opacity:0';
+    card = document.createElement('div');
+    card.style.cssText = 'position:fixed;z-index:10003;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(460px,92vw);display:flex;gap:12px;align-items:center;background:#fff;color:#0f172a;border:2px solid #bae6fd;border-radius:18px;padding:14px;box-shadow:0 12px 36px rgba(2,132,199,.35);font:600 13px/1.5 system-ui';
+    card.innerHTML = '<div style="font-size:44px">🐮</div><div style="flex:1"><p id="tour-t" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;justify-content:flex-end">' +
+      '<button type="button" id="tour-skip" style="background:none;border:0;color:#64748b;text-decoration:underline;cursor:pointer;font-size:12px">Skip</button>' +
+      '<button type="button" id="tour-back" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">← Back</button>' +
+      '<button type="button" id="tour-next" style="padding:6px 14px;border-radius:10px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer"></button></div></div>';
+    document.body.appendChild(spot); document.body.appendChild(card);
+    card.querySelector('#tour-skip').onclick = end;
+    card.querySelector('#tour-back').onclick = function () { if (idx > 0) show(idx - 1); };
+    card.querySelector('#tour-next').onclick = function () { if (idx >= STEPS.length - 1) end(); else show(idx + 1); };
+    show(0);
+  }
+  window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && spot) end(); });
+  var tb = document.createElement('button'); tb.type = 'button'; tb.id = 'tour-btn'; tb.textContent = '❓'; tb.setAttribute('aria-label', 'Start page tour');
+  tb.style.cssText = 'position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25)';
+  tb.addEventListener('click', startTour); document.body.appendChild(tb);
+  window.addEventListener('pl-done', function () { var seen = null; try { seen = localStorage.getItem(TK); } catch (e) {} if (!seen) setTimeout(startTour, 1200); });
 })();
 </script>
 <button type="button" id="snd-toggle" aria-label="Toggle sound" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25)">🔊</button>
@@ -1872,22 +2128,48 @@
     good: function (t) { var up = Math.min(window.__streak || 0, 6) * 2; [72, 76, 79, 84].forEach(function (m, i) { tone(hz(m + up), t + i * 0.07, 0.25, 'triangle', 0.12); }); },
     bad: function (t) { tone(220, t, 0.28, 'sawtooth', 0.08, 110); tone(165, t + 0.12, 0.3, 'sawtooth', 0.07, 82); },
     win: function (t) { [72, 74, 76, 79, 81, 84, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.09, 0.3, 'triangle', 0.12); }); },
-    moo: function (t) {
+    moo: function (t, rate) {
+      var r = rate || 1;
       if (mooClips.length) {
+        mooClips.forEach(function (c) { try { c.pause(); c.currentTime = 0; } catch (e) {} });
         var clip = mooClips[Math.floor(Math.random() * mooClips.length)];
         clip.currentTime = 0; clip.volume = 1;
+        clip.preservesPitch = false; clip.mozPreservesPitch = false; clip.webkitPreservesPitch = false;
+        clip.playbackRate = r;
         var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
         return;
       }
-      var classic = { a: 190, b: 235, c: 165, dur: 1.5, v: 0.9, f1: [500, 750, 450], f2: [1100, 1400, 950] };
-      var calf = { a: 330, b: 410, c: 300, dur: 0.9, v: 0.9, f1: [650, 900, 600], f2: [1500, 1900, 1300] };
-      var short = { a: 200, b: 240, c: 180, dur: 0.55, v: 0.9, f1: [500, 750, 480], f2: [1100, 1400, 1000] };
-      var r = Math.floor(Math.random() * 3);
-      if (r === 0) mooVoice(t, classic); else if (r === 1) mooVoice(t, calf); else { mooVoice(t, short); mooVoice(t + 0.65, short); }
+      var classic = { a: 190 * r, b: 235 * r, c: 165 * r, dur: 1.4 / Math.sqrt(r), v: 0.9, f1: [500, 750, 450], f2: [1100, 1400, 950] };
+      mooVoice(t, classic);
     },
+    freeze: function (t) {
+      for (var i = 0; i < 14; i++) {
+        var st = t + Math.random() * 0.7, len = 0.03 + Math.random() * 0.04;
+        var buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), data = buf.getChannelData(0);
+        for (var k = 0; k < data.length; k++) data[k] = (Math.random() * 2 - 1) * (1 - k / data.length);
+        var src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 2500 + Math.random() * 3000; g.gain.value = 0.12 + Math.random() * 0.1;
+        src.connect(hp); hp.connect(g); g.connect(master); src.start(st);
+      }
+      [96, 100, 103, 108].forEach(function (m, j) { tone(hz(m), t + 0.05 + j * 0.06, 0.6, 'sine', 0.05); });
+      tone(hz(60), t, 0.5, 'triangle', 0.1, hz(48));
+    },
+    coldOn: function (t) { tone(1400, t, 0.5, 'sine', 0.08, 300); tone(hz(100), t + 0.1, 0.5, 'sine', 0.04); tone(hz(96), t + 0.2, 0.5, 'sine', 0.04); },
+    coldOff: function (t) { [72, 76, 79].forEach(function (m, i) { tone(hz(m), t + i * 0.09, 0.35, 'triangle', 0.1); }); },
+    blizzard: function (t) {
+      var len = 2.4, buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = buf.getChannelData(0);
+      for (var k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.8;
+      bp.frequency.setValueAtTime(400, t); bp.frequency.linearRampToValueAtTime(1600, t + 1.0); bp.frequency.linearRampToValueAtTime(500, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(bp); bp.connect(g); g.connect(master); src.start(t);
+    },
+    gold: function (t) { tone(hz(83), t, 0.09, 'square', 0.07); tone(hz(88), t + 0.09, 0.5, 'square', 0.07); tone(hz(100), t + 0.25, 0.3, 'sine', 0.05); },
+    salute: function (t) { [60, 60, 60, 67].forEach(function (m, i) { tone(hz(m), t + [0, 0.13, 0.26, 0.42][i], i === 3 ? 0.5 : 0.1, 'sawtooth', 0.05); }); tone(hz(72), t + 0.42, 0.5, 'triangle', 0.05); },
     done: function (t) { [76, 79, 83, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.1, 0.5, 'sine', 0.1); }); }
   };
-  function play(n) { if (muted) return; unlock(); if (ctx) sfx[n](ctx.currentTime); }
+  function play(n, arg) { if (muted) return; unlock(); if (ctx && sfx[n]) sfx[n](ctx.currentTime, arg); }
   window.__play = play;
 
   // Background music: looping C - Am - F - G arpeggio
@@ -1934,6 +2216,7 @@
   window.addEventListener('quiz-answer', function (e) { play(e.detail ? 'good' : 'bad'); });
   window.addEventListener('quiz-summary', function () { setTimeout(function () { play('win'); }, 250); });
   window.addEventListener('pl-done', function () { play('done'); });
+  window.addEventListener('cryo-freeze-done', function () { play('freeze'); });
   btn.addEventListener('click', function () {
     unlock(); muted = !muted;
     try { localStorage.setItem('sndMuted', muted ? '1' : '0'); } catch (e) {}
@@ -1941,6 +2224,309 @@
     ui(); syncBgm(); if (!muted) play('click');
   });
   ui();
+})();
+</script>
+<!-- CRYOMILK_POLISH_PACK -->
+<style>
+  /* Cold Room Dark Mode */
+  body.cold-room { background-color: #0B1120 !important; color: #E2E8F0 !important; }
+  body.cold-room header, body.cold-room footer { background-color: rgba(15, 23, 42, 0.94) !important; border-color: #1E293B !important; }
+  body.cold-room .bg-white { background-color: #111827 !important; border-color: #1E293B !important; }
+  body.cold-room .bg-slate-50, body.cold-room .bg-slate-50\/70, body.cold-room .bg-slate-50\/50, body.cold-room .bg-slate-100 { background-color: #1E293B !important; border-color: #334155 !important; }
+  body.cold-room .bg-sky-50, body.cold-room .bg-sky-50\/70, body.cold-room .bg-sky-50\/50 { background-color: rgba(14, 116, 144, 0.18) !important; border-color: rgba(56, 189, 248, 0.3) !important; }
+  body.cold-room .text-slate-900, body.cold-room .text-slate-800 { color: #F8FAFC !important; }
+  body.cold-room .text-slate-700, body.cold-room .text-slate-600 { color: #CBD5E1 !important; }
+  body.cold-room .text-slate-500, body.cold-room .text-slate-400 { color: #94A3B8 !important; }
+  body.cold-room .border-slate-200, body.cold-room .border-slate-100, body.cold-room .border-sky-100 { border-color: #334155 !important; }
+  body.cold-room input, body.cold-room select { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #334155 !important; }
+  body.cold-room .nav-btn.bg-white { background-color: #0284C7 !important; color: #FFFFFF !important; }
+  body.cold-room #sim-fp-val, body.cold-room #sim-dtf-val, body.cold-room #sim-mol-val, body.cold-room #sim-water-val { color: #38BDF8 !important; text-shadow: 0 0 12px rgba(56, 189, 248, 0.55); }
+
+  /* QC Status LED Pulse */
+  .qc-led { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 8px; vertical-align: middle; animation: ledPulse 1.6s infinite; }
+  @keyframes ledPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+
+  /* Synced Frost Vignette on Simulator Card */
+  .sim-frost-card { position: relative; transition: box-shadow 0.45s ease, border-color 0.45s ease; }
+  .sim-frost-card.is-cooling { box-shadow: inset 0 0 42px rgba(56, 189, 248, 0.35), 0 0 24px rgba(56, 189, 248, 0.28) !important; border-color: #38BDF8 !important; }
+  .sim-frost-card.is-frozen { box-shadow: inset 0 0 68px rgba(125, 211, 252, 0.55), 0 0 32px rgba(56, 189, 248, 0.45) !important; border-color: #7DD3FC !important; }
+
+  /* Frosty Streak Aura around Webcam Frame */
+  .webcam-streak-aura { box-shadow: 0 0 0 3px #38BDF8, 0 0 28px rgba(56, 189, 248, 0.85) !important; transition: box-shadow 0.3s ease; }
+  #webcam-streak-badge { position: absolute; top: 12px; right: 12px; z-index: 25; background: linear-gradient(135deg, #0284C7, #06B6D4); color: #fff; font: 800 11px/1 Inter, system-ui, sans-serif; padding: 6px 10px; border-radius: 999px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45); display: none; }
+</style>
+<script>
+(function () {
+  /* 1. Cold Room Dark Mode Toggle */
+  const coldBtn = document.getElementById('cold-room-btn');
+  function applyColdRoom(on) {
+    document.body.classList.toggle('cold-room', on);
+    if (coldBtn) coldBtn.textContent = on ? '☀️ Light Lab' : '🌙❄️ Cold Room';
+    try { localStorage.setItem('cryoColdRoom', on ? '1' : '0'); } catch (e) {}
+  }
+  try { applyColdRoom(localStorage.getItem('cryoColdRoom') === '1'); } catch (e) {}
+  if (coldBtn) coldBtn.addEventListener('click', () => applyColdRoom(!document.body.classList.contains('cold-room')));
+
+  /* 2. Smooth Rolling Digital Readout + QC LED Pulse */
+  const fpEl = document.getElementById('sim-fp-val');
+  const dtfEl = document.getElementById('sim-dtf-val');
+  const molEl = document.getElementById('sim-mol-val');
+  const slider = document.getElementById('water-slider');
+  const baseSel = document.getElementById('sim-baseline');
+  const statusTitle = document.getElementById('sim-status-title');
+
+  const led = document.createElement('span');
+  led.className = 'qc-led';
+  if (statusTitle && statusTitle.parentElement) statusTitle.parentElement.insertBefore(led, statusTitle);
+
+  let curFp = -0.522, curDtf = 0.522, curMol = 0.282, rollRaf = 0;
+  function updateLed(pct) {
+    const color = pct < 1.5 ? '#10B981' : pct < 3.0 ? '#F59E0B' : '#EF4444';
+    led.style.backgroundColor = color;
+    led.style.boxShadow = `0 0 10px ${color}`;
+  }
+  function rollReadouts() {
+    if (!slider || !baseSel || !fpEl) return;
+    const pct = parseFloat(slider.value) || 0;
+    const tBase = parseFloat(baseSel.value) || -0.522;
+    const targetFp = tBase * (1 - pct / 100);
+    const targetDtf = Math.abs(targetFp);
+    const targetMol = targetDtf / 1.853;
+    updateLed(pct);
+    cancelAnimationFrame(rollRaf);
+    (function step() {
+      curFp += (targetFp - curFp) * 0.22;
+      curDtf += (targetDtf - curDtf) * 0.22;
+      curMol += (targetMol - curMol) * 0.22;
+      fpEl.textContent = `${curFp.toFixed(3)} °C`;
+      if (dtfEl) dtfEl.textContent = `${curDtf.toFixed(3)} °C`;
+      if (molEl) molEl.textContent = `${curMol.toFixed(3)} m`;
+      if (Math.abs(targetFp - curFp) > 0.0005) rollRaf = requestAnimationFrame(step);
+      else {
+        curFp = targetFp; curDtf = targetDtf; curMol = targetMol;
+        fpEl.textContent = `${targetFp.toFixed(3)} °C`;
+        if (dtfEl) dtfEl.textContent = `${targetDtf.toFixed(3)} °C`;
+        if (molEl) molEl.textContent = `${targetMol.toFixed(3)} m`;
+      }
+    })();
+  }
+  if (slider) slider.addEventListener('input', rollReadouts);
+  if (baseSel) baseSel.addEventListener('change', rollReadouts);
+  updateLed(0);
+
+  /* 3. Synced Frost & Slush Vignette on Simulator Card */
+  const simCard = slider ? slider.closest('.bg-white.rounded-3xl') : null;
+  if (simCard) {
+    simCard.classList.add('sim-frost-card');
+    window.addEventListener('cryo-freeze-start', () => { simCard.classList.remove('is-frozen'); simCard.classList.add('is-cooling'); });
+    window.addEventListener('cryo-freeze-nuc', () => { simCard.classList.remove('is-cooling'); simCard.classList.add('is-frozen'); });
+    const meltFrost = () => simCard.classList.remove('is-cooling', 'is-frozen');
+    if (slider) slider.addEventListener('input', meltFrost);
+    if (baseSel) baseSel.addEventListener('change', meltFrost);
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'freeze-btn' && e.target.textContent.includes('Melt')) meltFrost();
+    });
+  }
+
+  /* 4. Frosty Streak Aura & Combo Badge on Webcam Frame */
+  const camCanvas = document.getElementById('webcam-canvas');
+  const camStage = camCanvas ? camCanvas.parentElement : null;
+  let streakBadge = null;
+  if (camStage) {
+    streakBadge = document.createElement('div');
+    streakBadge.id = 'webcam-streak-badge';
+    camStage.appendChild(streakBadge);
+  }
+  function syncStreakAura() {
+    if (!camStage || !streakBadge) return;
+    const s = window.__streak || 0;
+    const on = s >= 3;
+    camStage.classList.toggle('webcam-streak-aura', on);
+    streakBadge.style.display = on ? 'block' : 'none';
+    if (on) streakBadge.textContent = `❄️🔥 ${s}× FROST STREAK`;
+  }
+  window.addEventListener('quiz-answer', () => setTimeout(syncStreakAura, 30));
+  window.addEventListener('quiz-summary', () => setTimeout(syncStreakAura, 30));
+})();
+</script>
+<!-- CRYOMILK_EASTER_EGGS -->
+<style>
+  /* 1. Disco Dairy Rainbow Header */
+  header.ee-disco { animation: eeDisco 0.45s linear infinite !important; }
+  @keyframes eeDisco {
+    0% { box-shadow: 0 4px 28px rgba(239,68,68,.75); border-color: #ef4444; }
+    25% { box-shadow: 0 4px 28px rgba(245,158,11,.75); border-color: #f59e0b; }
+    50% { box-shadow: 0 4px 28px rgba(16,185,129,.75); border-color: #10b981; }
+    75% { box-shadow: 0 4px 28px rgba(56,189,248,.75); border-color: #38bdf8; }
+    100% { box-shadow: 0 4px 28px rgba(168,85,247,.75); border-color: #a855f7; }
+  }
+
+  /* 2. Blizzard Full-Screen Frost Overlay (Non-blocking) */
+  #ee-blizzard {
+    position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(186,230,253,0.08) 30%, rgba(56,189,248,0.48) 100%);
+    box-shadow: inset 0 0 120px rgba(224,242,254,0.85);
+    opacity: 0; transition: opacity 0.6s ease;
+  }
+  #ee-blizzard.show { opacity: 1; }
+
+  /* 5. Screen Shiver for Absolute Zero Joke */
+  body.ee-shiver { animation: eeShiver 0.1s linear infinite; }
+  @keyframes eeShiver {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, 2px); }
+    50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -2px); }
+    100% { transform: translate(2px, 2px); }
+  }
+
+  /* 6. Golden 0.550 Banner */
+  #ee-gold-banner {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%) scale(0.9);
+    z-index: 10002; pointer-events: none; opacity: 0;
+    background: linear-gradient(135deg, #F59E0B, #FBBF24, #D97706);
+    color: #fff; font: 800 14px/1.2 Inter, system-ui, sans-serif;
+    padding: 10px 20px; border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(245, 158, 11, 0.5);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+  }
+  #ee-gold-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+</style>
+<div id="ee-blizzard"></div>
+<div id="ee-gold-banner">✨ Gold Standard Pure Milk (−0.550 °C) ✨</div>
+<script>
+(function () {
+  function eeToast(msg) {
+    const t = document.getElementById('ex-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(eeToast._t);
+    eeToast._t = setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(-90px)'; }, 3000);
+  }
+
+  /* 1. Type MOO Anywhere (Disco Dairy) + 6. Type 550 Anywhere (Golden Number) */
+  let keyBuf = '';
+  let goldCooldown = 0;
+  function triggerGoldBanner() {
+    const now = Date.now();
+    if (now < goldCooldown) return;
+    goldCooldown = now + 3500;
+    const b = document.getElementById('ee-gold-banner');
+    if (b) {
+      b.classList.add('show');
+      setTimeout(() => b.classList.remove('show'), 2800);
+    }
+    if (window.__snow) window.__snow(25, true, ['✨', '🥛', '🌟'], true);
+    if (window.__play) window.__play('done');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key.length !== 1) return;
+    keyBuf = (keyBuf + e.key.toLowerCase()).slice(-8);
+
+    if (keyBuf.endsWith('moo')) {
+      keyBuf = '';
+      const hdr = document.querySelector('header');
+      if (hdr) {
+        hdr.classList.add('ee-disco');
+        setTimeout(() => hdr.classList.remove('ee-disco'), 3000);
+      }
+      if (window.__snow) window.__snow(55, true, ['🥛', '🐮', '🌈', '✨', '🪩'], true);
+      if (window.__play) {
+        window.__play('moo', 0.92);
+        setTimeout(() => window.__play('moo', 1.18), 180);
+        setTimeout(() => window.__play('moo', 1.42), 360);
+      }
+      eeToast('🪩 DISCO DAIRY MODE ACTIVATED! 🐮🥛');
+    } else if (keyBuf.endsWith('550')) {
+      keyBuf = '';
+      triggerGoldBanner();
+    }
+  });
+
+  // Also trigger Golden Number when typing -0.550 or 0.550 into any input
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') {
+      const v = String(e.target.value || '').trim();
+      if (v === '-0.550' || v === '0.550' || v === '-0.55' || v === '550') triggerGoldBanner();
+    }
+  });
+
+  /* 2. Freeze the Whole Page (Cold Room Button x 5) */
+  const coldBtn = document.getElementById('cold-room-btn');
+  if (coldBtn) {
+    let coldClicks = 0, coldTm;
+    coldBtn.addEventListener('click', () => {
+      coldClicks++;
+      clearTimeout(coldTm);
+      coldTm = setTimeout(() => { coldClicks = 0; }, 2500);
+      if (coldClicks >= 5) {
+        coldClicks = 0;
+        const bliz = document.getElementById('ee-blizzard');
+        if (bliz) {
+          bliz.classList.add('show');
+          setTimeout(() => bliz.classList.remove('show'), 3400);
+        }
+        if (window.__snow) window.__snow(90, true, ['❄️', '🌨️', '🧊', '💨'], true);
+        if (window.__play) { window.__play('clink'); setTimeout(() => window.__play('done'), 200); }
+        eeToast('🌨️ BLIZZARD WARNING! CryoMilk Lab Frozen Over! ❄️');
+      }
+    });
+  }
+
+  /* 3. Group Member VIP Salute (Double-Click Card) */
+  const teamGrid = document.getElementById('team-grid');
+  const vipTitles = ['👑 Chief Milk Inspector', '🧪 Master of Cryoscopy', '🖐️ Gesture Wizard'];
+  if (teamGrid) {
+    teamGrid.style.cursor = 'pointer';
+    teamGrid.addEventListener('dblclick', (e) => {
+      const card = e.target.closest('#team-grid > div');
+      if (!card) return;
+      const cards = Array.from(teamGrid.children);
+      const idx = cards.indexOf(card);
+      const nameEl = card.querySelector('h3');
+      const name = nameEl ? nameEl.textContent.trim() : 'Team Member';
+      const title = vipTitles[idx % vipTitles.length];
+      if (window.__snow) window.__snow(30, true, ['🎉', '✨', '🎓', '🥛'], true);
+      if (window.__play) window.__play('moo', 1.3);
+      eeToast(`${title}: ${name}! 🎉`);
+    });
+  }
+
+  /* 4. "Wait, That's Just Ice!" (Max Water Slider + Freeze Test) */
+  window.addEventListener('cryo-freeze-start', () => {
+    const slider = document.getElementById('water-slider');
+    if (!slider) return;
+    if (parseFloat(slider.value) >= parseFloat(slider.max)) {
+      const cowFx = document.getElementById('cow-fx');
+      const cowSay = document.getElementById('cow-say');
+      if (cowFx) cowFx.textContent = '😎';
+      if (cowSay) {
+        cowSay.textContent = "😎 Bro, that's not milk anymore—that's just an ice cube! 🧊";
+        cowSay.style.opacity = 1;
+      }
+      if (window.__snow) window.__snow(50, true, ['🧊', '❄️', '😎'], true);
+      if (window.__play) window.__play('moo', 0.82);
+    }
+  });
+
+  /* 5. Absolute Zero Joke (FPD Calculator Molality > 100) */
+  const fpdForm = document.getElementById('fpd-calc-form');
+  if (fpdForm) {
+    fpdForm.addEventListener('submit', () => {
+      const mVal = parseFloat(document.getElementById('calc-m')?.value || '0');
+      if (mVal > 100) {
+        document.body.classList.add('ee-shiver');
+        setTimeout(() => document.body.classList.remove('ee-shiver'), 650);
+        if (window.__snow) window.__snow(45, true, ['🥶', '🧊', '❄️'], true);
+        if (window.__play) { window.__play('clink'); setTimeout(() => window.__play('bad'), 150); }
+        eeToast('⚠️ Cryoscope overloaded! You just froze the entire UMT lab! 🥶');
+      }
+    });
+  }
 })();
 </script>
 </body>
