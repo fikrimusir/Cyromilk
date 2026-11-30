@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryoMilk:Hands-Free Milk Cryoscopy &amp; Numeracy Lab</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- MediaPipe Hands (Pinned Stable Version) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .is-hidden {
+      display: none !important;
+    }
+    .mirror {
+      transform: scaleX(-1);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #0284C7;
+    }
+    .option-charging {
+      border-color: #0284C7 !important;
+      background-color: #E0F2FE !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+  </style>
+<style>
+  #preloader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#f8fafc 55%,#ede9fe);color:#0f172a;font-family:Inter,system-ui,sans-serif;transition:opacity .6s ease,visibility .6s ease}
+  #preloader.pl-hide{opacity:0;visibility:hidden}
+  .pl-stage{position:relative;width:170px;height:150px;display:flex;align-items:flex-end;justify-content:center}
+  .pl-glass{cursor:pointer;position:relative;width:96px;height:120px;overflow:hidden;border:4px solid #0284c7;border-top-width:2px;border-radius:6px 6px 24px 24px;background:#dbeafe;box-shadow:0 12px 30px rgba(2,132,199,.28)}
+  .pl-milk{position:absolute;left:0;right:0;bottom:0;height:0;background:#fffdf7}
+  .pl-milk::before{content:"";position:absolute;top:-7px;left:-50%;width:200%;height:14px;border-radius:45%;background:#fffdf7;animation:plWave 1.6s ease-in-out infinite alternate}
+  .pl-flake{position:absolute;bottom:40px;font-size:24px;opacity:0;cursor:pointer;user-select:none;animation:plFloat 2.6s linear forwards}
+  .pl-temp{font:800 1.6rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:6px 16px;border-radius:999px;background:#fff;border:2px solid #bae6fd;color:#0369a1;box-shadow:0 4px 14px rgba(2,132,199,.15)}
+  .pl-bar{width:220px;height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+  .pl-bar>div{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px}
+  @keyframes plFill{to{height:72%}}
+  @keyframes plWave{from{transform:translateX(-10%)}to{transform:translateX(10%)}}
+  @keyframes plFloat{0%{transform:translateY(0) rotate(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px) rotate(180deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.pl-milk::before,.pl-flake{animation:none}.pl-flake{display:none}}
+</style>
+<style>
+  .pl-pop{animation:plPop .3s ease-out forwards !important}
+  .pl-wobble{animation:plWobble .5s ease}
+  @keyframes plPop{to{transform:scale(2.2);opacity:0}}
+  @keyframes plWobble{20%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+  .fx-particle{position:fixed;z-index:9000;pointer-events:none;font-size:14px;transform:translate(-50%,-50%);animation:fxBurst .7s ease-out forwards}
+  @keyframes fxBurst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4);opacity:0}}
+  @media (prefers-reduced-motion:no-preference){
+    .bg-white.rounded-3xl:not(:has(input,select,video,canvas,button)){transition:transform .2s ease,box-shadow .2s ease}
+    .bg-white.rounded-3xl:not(:has(input,select,video,canvas,button)):hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(2,132,199,.14)}
+    button:not(:disabled){transition:transform .15s ease,box-shadow .15s ease,background-color .15s,border-color .15s}
+    button:not(:disabled):hover{transform:translateY(-1px)}
+    button:not(:disabled):active{transform:scale(.96)}
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<div id="preloader" role="status" aria-live="polite">
+  <div class="pl-stage">
+    <div class="pl-glass" role="button" tabindex="0" aria-label="Tap to fill the glass"><div class="pl-milk"></div></div>
+  </div>
+  <h1 id="pl-title" style="font-size:1.15rem;font-weight:800;margin:0"></h1>
+  <div class="pl-temp" id="pl-temp">4.000 °C</div>
+  <div class="pl-bar"><div id="pl-bar"></div></div>
+  <p id="pl-hint" style="margin:0;font-size:.8rem;font-weight:700;color:#0369a1">Tap the glass or pop the snowflakes ❄️ to speed it up!</p>
+  <p id="pl-msg" style="margin:0;font-size:.85rem;color:#475569;min-height:1.3em">Chilling the milk…</p>
+  <button type="button" id="pl-skip" style="background:none;border:0;color:#64748b;font-size:.75rem;text-decoration:underline;cursor:pointer">Skip</button>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('preloader'); if (!el) return;
+  var temp = document.getElementById('pl-temp'), msg = document.getElementById('pl-msg'), bar = document.getElementById('pl-bar'),
+      hint = document.getElementById('pl-hint'), milk = document.querySelector('.pl-milk'),
+      stage = document.querySelector('.pl-stage'), glass = document.querySelector('.pl-glass');
+  var msgs = ['Chilling the milk…', 'Counting dissolved particles…', 'Calibrating the cryoscope…', 'Checking for added water…'];
+  var DUR = 5000, POP = 400, TAP = 150, still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var target = 0, shown = 0, popped = 0, bonus = 0, acted = false, start = performance.now(), loaded = document.readyState === 'complete', finished = false;
+  document.getElementById('pl-title').textContent = document.title;
+  document.documentElement.style.overflow = 'hidden';
+  window.addEventListener('load', function () { loaded = true; });
+
+  function add(x) {
+    if (finished) return;
+    bonus += x; acted = true;
+  }
+  function spawn() {
+    if (finished || still) return;
+    var f = document.createElement('span');
+    f.className = 'pl-flake'; f.textContent = '❄️';
+    f.style.left = (Math.random() * 140) + 'px'; f.style.fontSize = (18 + Math.random() * 12) + 'px';
+    f.addEventListener('animationend', function () { f.remove(); });
+    f.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+      if (f.classList.contains('pl-pop')) return;
+      f.classList.add('pl-pop'); popped++; add(POP);
+    });
+    stage.appendChild(f);
+  }
+  var spawner = setInterval(spawn, 380); spawn();
+  function tap() { glass.classList.remove('pl-wobble'); void glass.offsetWidth; glass.classList.add('pl-wobble'); add(TAP); }
+  glass.addEventListener('pointerdown', tap);
+  glass.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
+  document.getElementById('pl-skip').addEventListener('click', function () { finish(); });
+
+  function finish() {
+    if (finished) return; finished = true; clearInterval(spawner); hint.textContent = '';
+    temp.textContent = '−0.522 °C'; bar.style.width = '100%'; milk.style.height = '80%'; msg.textContent = 'Frozen at −0.522 °C ✓'; window.dispatchEvent(new Event('pl-done'));
+    setTimeout(function () {
+      el.classList.add('pl-hide'); document.documentElement.style.overflow = '';
+      setTimeout(function () { el.remove(); }, 700);
+    }, 600);
+  }
+  function frame() {
+    if (finished) return;
+    target = Math.min(1, (performance.now() - start + bonus) / DUR);
+    shown += (target - shown) * 0.2;
+    if (target - shown < 0.002) shown = target;
+    if (acted) hint.textContent = '❄️ Popped: ' + popped + ' · ' + Math.round(shown * 100) + '% full';
+    var t = 4 - 4.522 * shown;
+    temp.textContent = (t < 0 ? '−' : '') + Math.abs(t).toFixed(3) + ' °C';
+    bar.style.width = (shown * 100) + '%';
+    milk.style.height = (shown * 80) + '%';
+    msg.textContent = (target >= 1 && !loaded) ? 'Almost there…' : msgs[Math.min(msgs.length - 1, Math.floor(shown * msgs.length))];
+    if (target >= 1 && shown >= 1 && loaded) finish(); else requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CryoMilk</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">FSD46803</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Detect Milk Adulteration : Hands-Free</p>
+        </div>
+      </div>
+
+      <!-- 5-Tab Navigation -->
+      <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" aria-label="Main Tabs">
+        <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
+          ❄️ Interactive Notes
+        </button>
+        <button type="button" data-tab="calculator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🧮 Calculator
+        </button>
+        <button type="button" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🧪 Practice Lab
+        </button>
+        <button type="button" data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          🖐️ Gesture Quiz
+        </button>
+        <button type="button" data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          📖 User Guide
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: INTERACTIVE NOTES & SIMULATOR       -->
+    <!-- ========================================== -->
+    <section id="tab-notes" class="tab-panel active space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="max-w-3xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full mb-3">
+            Dairy Quality Control • Cryoscopy
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Freezing Point Depression in Milk</h2>
+          <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
+            Pure cow's milk freezes below 0 °C because of its dissolved solutes. Adding water dilutes those solutes, pushing the freezing point closer to 0 °C—so freezing point is mainly used to detect added water.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Cryoscope Simulator -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">🔬 Live Cryoscope Simulator</h3>
+            <p class="text-sm text-slate-500">Drag the slider to add water to raw milk and watch the freezing point shift in real time.</p>
+          </div>
+          <!-- Baseline Selector -->
+          <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <label for="sim-baseline" class="text-xs font-semibold text-slate-600">Pure Milk Baseline (T<sub>base</sub>):</label>
+            <select id="sim-baseline" class="text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-sky-700">
+              <option value="-0.522" selected>-0.522 °C (Lecture average)</option>
+              <option value="-0.550">-0.550 °C (Lecture worked examples)</option>
+              <option value="-0.512">-0.512 °C (Least negative normal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Slider & Numeric Readouts -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+              <div class="flex justify-between items-center mb-2">
+                <label for="water-slider" class="text-sm font-bold text-slate-700">Added Water (%)</label>
+                <span id="sim-water-val" class="font-mono text-2xl font-extrabold text-sky-700">0.0%</span>
+              </div>
+              <input id="water-slider" type="range" min="0" max="30" step="0.5" value="0" class="w-full h-2.5 bg-sky-200 rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                <span>0% (Pure)</span>
+                <span>10%</span>
+                <span>20%</span>
+                <span>30% (Heavily Diluted)</span>
+              </div>
+            </div>
+
+            <!-- Readout Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Sample Freezing Pt</p>
+                <p id="sim-fp-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">-0.522 °C</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Depression (ΔT<sub>f</sub>)</p>
+                <p id="sim-dtf-val" class="font-mono text-2xl font-extrabold text-sky-700 mt-1">0.522 °C</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Est. Molality (m)</p>
+                <p id="sim-mol-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">0.282 m</p>
+              </div>
+            </div>
+
+            <!-- QC Status Banner -->
+            <div id="sim-status-box" class="rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900">
+              <div class="flex items-center gap-3">
+                <span id="sim-status-icon" class="text-2xl">✅</span>
+                <div>
+                  <p id="sim-status-title" class="font-bold text-sm">PURE MILK — Passes QC Standard</p>
+                  <p id="sim-status-desc" class="text-xs opacity-80">Freezing point is within normal physiological range.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Visual Thermometer + Beaker -->
+          <div class="lg:col-span-5 flex items-center justify-center gap-8 bg-slate-900 text-white rounded-3xl p-6 shadow-inner">
+            <!-- Thermometer -->
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] font-mono text-sky-300 mb-2">0.000 °C</span>
+              <div class="relative w-8 h-48 bg-slate-800 rounded-full border-2 border-slate-600 overflow-hidden flex items-end p-1">
+                <div id="thermo-fill" class="w-full rounded-full bg-gradient-to-t from-sky-400 to-cyan-300 transition-all duration-200" style="height: 10%;"></div>
+              </div>
+              <span id="thermo-bottom-label" class="text-[11px] font-mono text-slate-400 mt-2">-0.522 °C</span>
+            </div>
+
+            <!-- Milk Sample Beaker -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-32 h-44 rounded-b-3xl border-4 border-slate-500 border-t-0 bg-slate-800/60 overflow-hidden flex flex-col justify-end">
+                <div id="beaker-water" class="w-full bg-sky-400/60 transition-all duration-200 flex items-center justify-center text-[10px] font-bold text-white" style="height: 0%;"></div>
+                <div id="beaker-milk" class="w-full bg-[#FFFDF7] transition-all duration-200 flex items-center justify-center text-xs font-bold text-slate-700" style="height: 80%;">
+                  Milk
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 mt-3 font-medium">Cryoscope Sample Tube</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Core Formulas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Formula 1 • Colligative Property</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Freezing Point Depression</h3>
+          <div class="bg-slate-900 text-sky-300 font-serif italic text-xl sm:text-2xl font-bold text-center py-4 rounded-2xl mb-4">
+            ΔT<sub>f</sub> = i × K<sub>f</sub> × m
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2">
+            <li><strong>ΔT<sub>f</sub></strong> = Freezing point depression (°C) = <code class="font-mono text-slate-800">0 − T<sub>sample</sub></code></li>
+            <li><strong>i</strong> = Van’t Hoff factor (number of dissolved particles; e.g., sucrose/lactose = <strong class="font-mono text-sky-700">1</strong>, NaCl = <strong class="font-mono text-sky-700">2</strong>)</li>
+            <li><strong>K<sub>f</sub></strong> = Cryoscopic constant of water = <strong class="font-mono text-sky-700">1.853 °C·kg/mol</strong></li>
+            <li><strong>m</strong> = Total solute molality (<code class="font-mono text-slate-800">mol solute / kg water</code>)</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Formula 2 • Adulteration Detection</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Percentage of Added Water</h3>
+          <div class="bg-slate-900 text-emerald-300 font-mono text-lg sm:text-xl font-bold text-center py-4 rounded-2xl mb-4">
+            % Water = [(T<sub>base</sub> − T<sub>sample</sub>) / T<sub>base</sub>] × 100
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2">
+            <li><strong>T<sub>base</sub></strong> = Reference pure milk freezing point (lecture average <strong class="font-mono text-sky-700">−0.522 °C</strong>; normal range −0.512 to −0.550 °C)</li>
+            <li><strong>T<sub>sample</sub></strong> = Measured cryoscope reading (e.g., <code class="font-mono text-slate-800">−0.450 °C</code>)</li>
+            <li><strong>Tip:</strong> Both temperatures are negative—keep the signs consistent!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Solute Contribution Breakdown -->
+      <div class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">🥛 What's in Milk? (Average dry-matter composition)</h3>
+        <div class="w-full h-7 rounded-full overflow-hidden flex text-xs font-bold text-white shadow-inner mb-3">
+          <div class="bg-sky-600 flex items-center justify-center" style="width: 36%;">Lactose 36%</div>
+          <div class="bg-amber-500 flex items-center justify-center" style="width: 31%;">Fat 31%</div>
+          <div class="bg-indigo-500 flex items-center justify-center" style="width: 25%;">Protein 25%</div>
+          <div class="bg-cyan-500 flex items-center justify-center" style="width: 8%;">Other 8%</div>
+        </div>
+        <p class="text-sm text-slate-600">
+          <strong>Key Fact:</strong> FPD depends on the number of <em>dissolved</em> molecules, and smaller molecules depress it more. Lactose (4.6% of milk, ~52% of SNF) and minerals are dissolved; fat is an oil-in-water emulsion and casein forms colloidal micelles, so neither counts as dissolved particles.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600">
+          <p class="font-bold text-slate-800 mb-1">What shifts milk's freezing point (lecture)</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Normal range −0.512 to −0.550 °C, average about −0.522 °C.</li>
+            <li>Mainly used to detect added water; unintentional water comes from residual rinse water and condensation in the milking system.</li>
+            <li>Under-feeding raises (makes less negative) the freezing point.</li>
+            <li>Drinking large amounts of water causes a temporary rise, because milk is iso-osmotic with blood.</li>
+            <li>Other uses: lactose content, whey powder in skim milk powder, cheese water activity, authenticity, storage and processing control.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Group Members (first page only) -->
+      <section class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Our Team • FSD46803</span>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Group Members</h2>
+      </div>
+      <div id="team-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FPD LAB CALCULATOR (ADDED)          -->
+    <!-- ========================================== -->
+    <section id="tab-calculator" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Formula Pill & Explanation -->
+          <div class="lg:col-span-5 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Activity • Calculate &amp; Explore</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">FPD Lab Calculator</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              Enter the Van’t Hoff factor (<em>i</em>), solvent constant (<em>K<sub>f</sub></em>), molality (<em>m</em>), and starting freezing point to see the step-by-step calculation and final freezing point.
+            </p>
+
+            <!-- Clickable Formula Pill -->
+            <div id="formula-pill" role="button" tabindex="0" class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl border border-sky-200 bg-sky-50/50 hover:bg-sky-50 shadow-sm cursor-pointer transition select-none">
+              <span class="font-serif italic font-bold text-xl text-slate-900">ΔT<sub>f</sub> = i × K<sub>f</sub> × m</span>
+              <span class="text-xs font-semibold text-slate-500">click for symbol meanings</span>
+            </div>
+            <p id="formula-pill-tip" class="text-xs text-slate-600 leading-relaxed min-h-[36px]">
+              Tip: a lower molecular weight solute produces more particles at the same concentration.
+            </p>
+          </div>
+
+          <!-- Right: Calculator Form Card -->
+          <div class="lg:col-span-7">
+            <form id="fpd-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="calc-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Van’t Hoff factor</span>
+                    <span class="text-slate-400 font-mono">i</span>
+                  </label>
+                  <input id="calc-i" type="number" min="0" step="any" value="1" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-kf" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Water constant</span>
+                    <span class="text-slate-400 font-mono">K<sub>f</sub> · °C kg/mol</span>
+                  </label>
+                  <input id="calc-kf" type="number" min="0" step="any" value="1.853" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-m" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Molality</span>
+                    <span class="text-slate-400 font-mono">m · mol/kg</span>
+                  </label>
+                  <input id="calc-m" type="number" min="0" step="any" value="0.282" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="calc-start" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Starting freezing point</span>
+                    <span class="text-slate-400 font-mono">°C</span>
+                  </label>
+                  <input id="calc-start" type="number" step="any" value="0" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+                  Calculate FPD →
+                </button>
+                <button type="reset" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-sm transition">
+                  Reset
+                </button>
+              </div>
+
+              <p id="fpd-calc-error" class="is-hidden text-xs font-semibold text-rose-600"></p>
+
+              <!-- Result Box -->
+              <div id="fpd-calc-result" class="is-hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div>
+                  <span class="block text-xs font-semibold text-emerald-800">Freezing point depression · ΔT<sub>f</sub></span>
+                  <strong id="fpd-delta-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
+                  <small id="fpd-steps-out" class="block font-mono text-[11px] text-emerald-700 mt-1"></small>
+                </div>
+                <div>
+                  <span class="block text-xs font-semibold text-emerald-800">Final freezing point</span>
+                  <strong id="fpd-final-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
+                  <small class="block text-[11px] text-emerald-700 mt-1">based on the starting point above</small>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solute Mass Challenge Calculator -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Numeracy Challenge</span>
+            <h3 class="text-xl font-extrabold text-slate-900">How much solute is needed?</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              Calculate the target molality first using <strong>m = ΔT<sub>f</sub> ÷ (i × K<sub>f</sub>)</strong>, then convert solute moles into grams. Default example uses sucrose (342 g/mol) in 1 kg of water.
+            </p>
+          </div>
+          <div class="lg:col-span-7">
+            <form id="mass-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="mass-target" class="block text-xs font-bold text-slate-700 mb-1">Target ΔT<sub>f</sub> (°C)</label>
+                  <input id="mass-target" type="number" min="0" step="any" value="0.522" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-i" class="block text-xs font-bold text-slate-700 mb-1">Factor i</label>
+                  <input id="mass-i" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-kf" class="block text-xs font-bold text-slate-700 mb-1">Constant K<sub>f</sub></label>
+                  <input id="mass-kf" type="number" min="0.0001" step="any" value="1.853" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-molar" class="block text-xs font-bold text-slate-700 mb-1">Molar mass (g/mol)</label>
+                  <input id="mass-molar" type="number" min="0.0001" step="any" value="342" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label for="mass-solvent" class="block text-xs font-bold text-slate-700 mb-1">Solvent mass (kg)</label>
+                  <input id="mass-solvent" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition h-[38px]">
+                    Find solute mass →
+                  </button>
+                </div>
+              </div>
+              <div id="mass-calc-output" class="is-hidden p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700 space-y-1"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: PRACTICE LAB (DIAGNOSTIC FEEDBACK)  -->
+    <!-- ========================================== -->
+    <section id="tab-practice" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <!-- Header & Mode Switch -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">🧪 Dairy QC Practice Bench</h2>
+            <p class="text-sm text-slate-500">Solve randomized cryoscopy problems with instant step-by-step numeric feedback.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-slate-100 p-1 rounded-xl flex text-xs font-bold">
+              <button type="button" id="mode-water-btn" class="px-3 py-2 rounded-lg bg-white text-sky-700 shadow-sm transition">Mode A: % Added Water</button>
+              <button type="button" id="mode-mol-btn" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Mode B: ΔT<sub>f</sub> &amp; Molality</button>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
+              🔥 Streak: <span id="practice-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Problem Card -->
+        <div class="mt-6 space-y-6">
+          <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="practice-badge" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">QC Sample #101</span>
+              <button type="button" id="new-problem-btn" class="text-xs font-bold text-sky-700 hover:text-sky-900 underline">↻ Generate New Sample</button>
+            </div>
+            <p id="practice-prompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- Mode A Inputs -->
+          <div id="inputs-mode-a" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="input-water-pct" class="block text-sm font-bold text-slate-700 mb-2">1. Calculated % Added Water</label>
+              <div class="relative">
+                <input id="input-water-pct" type="number" step="0.1" placeholder="e.g., 10.0" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">%</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2">2. Quality Control Verdict</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-verdict="pure" class="verdict-btn py-3 px-4 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-emerald-400 transition">
+                  ✅ Pure Milk (&lt;3%)
+                </button>
+                <button type="button" data-verdict="adulterated" class="verdict-btn py-3 px-4 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-rose-400 transition">
+                  🚨 Adulterated (≥3%)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B Inputs -->
+          <div id="inputs-mode-b" class="is-hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="input-dtf" class="block text-sm font-bold text-slate-700 mb-2">1. Freezing Point Depression (ΔT<sub>f</sub>)</label>
+              <div class="relative">
+                <input id="input-dtf" type="number" step="0.001" placeholder="e.g., 0.539" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">°C</span>
+              </div>
+            </div>
+            <div>
+              <label for="input-tf" class="block text-sm font-bold text-slate-700 mb-2">2. Final Freezing Point (T<sub>f</sub>)</label>
+              <div class="relative">
+                <input id="input-tf" type="number" step="0.001" placeholder="e.g., -0.539" class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-4 top-3.5 text-slate-400 font-mono font-bold">°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="check-practice-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+              Check Answer
+            </button>
+            <button type="button" id="show-hint-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              💡 Show Formula Hint
+            </button>
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="practice-feedback" class="is-hidden rounded-2xl p-5 border text-sm space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: WEBCAM GESTURE QUIZ                 -->
+    <!-- ========================================== -->
+    <section id="tab-quiz" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Webcam & MediaPipe Feed -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-sky-100 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900">📷 Gesture Controller</h3>
+              <p class="text-xs text-slate-500">Hold 1–4 fingers for 1.5s to answer • 👍 for Next</p>
+            </div>
+            <span id="cam-status-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Camera Off</span>
+          </div>
+
+          <!-- Video + Canvas Stage -->
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
+            <video id="webcam-video" class="mirror absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none" autoplay playsinline muted></video>
+            <canvas id="webcam-canvas" class="mirror absolute inset-0 w-full h-full object-cover"></canvas>
+
+            <!-- Placeholder when camera is off -->
+            <div id="cam-placeholder" class="text-center px-6 z-10">
+              <div class="text-4xl mb-2">🖐️</div>
+              <p class="text-sm font-semibold text-white">Webcam Ready</p>
+              <p class="text-xs text-slate-400 mt-1">Click "Start Camera" to enable MediaPipe hand tracking, or click/use keys 1–4 in Mouse Mode.</p>
+            </div>
+
+            <!-- Live Gesture Overlay Badge -->
+            <div id="gesture-hud" class="is-hidden absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2.5">
+              <svg class="w-7 h-7 -rotate-90 shrink-0" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3.5" />
+                <circle id="hold-ring" cx="18" cy="18" r="15" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
+              </svg>
+              <div>
+                <p id="gesture-label" class="text-xs font-bold leading-tight">No Hand</p>
+                <p id="gesture-sub" class="text-[10px] text-sky-300">Show 1–4 fingers</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Controls & Fallback Toggle -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="start-cam-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition">
+              ▶ Start Camera
+            </button>
+            <button type="button" id="stop-cam-btn" class="is-hidden flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+              ⏹ Stop Camera
+            </button>
+            <button type="button" id="toggle-fallback-btn" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              🖱️ Mouse Mode: ON
+            </button>
+          </div>
+
+          <!-- Camera Error Alert -->
+          <div id="cam-error-box" class="is-hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
+
+          <!-- Mini Cheat Sheet -->
+          <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-center text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 rounded-lg py-1.5">☝️ 1 = A</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">✌️ 2 = B</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">🤟 3 = C</div>
+            <div class="bg-slate-50 rounded-lg py-1.5">🖐️ 4 = D</div>
+            <div class="bg-sky-50 text-sky-700 rounded-lg py-1.5">👍 Next / Sets</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Quiz Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+          <!-- Quiz Active View -->
+          <div id="quiz-menu-view" class="space-y-4">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900">Choose a Question Set</h3>
+              <p class="text-sm text-slate-500 mt-1">All sets are about freezing point depression. Click a card or press 1–7.</p>
+            </div>
+            <div id="quiz-set-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div id="quiz-active-view" class="space-y-5 is-hidden">
+            <div class="flex items-center justify-between">
+              <span id="quiz-counter" class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Question 1 of 8</span>
+              <button type="button" id="quiz-back-btn" class="text-xs font-bold text-slate-500 hover:text-sky-700">← Sets</button>
+              <span class="text-sm font-bold text-slate-700">Score: <span id="quiz-score" class="font-mono text-sky-700">0</span></span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 12.5%;"></div>
+            </div>
+
+            <!-- Question Text -->
+            <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug pt-1"></h3>
+
+            <!-- 4 Option Cards -->
+            <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+            <!-- Explanation Banner -->
+            <div id="quiz-feedback" class="is-hidden rounded-2xl p-4 border text-sm"></div>
+
+            <!-- Next Button -->
+            <div class="flex justify-end pt-2">
+              <button type="button" id="quiz-next-btn" class="is-hidden px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                Next Question (or 👍 Thumbs Up) →
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Summary View -->
+          <div id="quiz-summary-view" class="is-hidden text-center py-6 space-y-5">
+            <div id="summary-emoji" class="text-5xl">🏆</div>
+            <div>
+              <h3 class="text-2xl font-extrabold text-slate-900">Assessment Complete!</h3>
+              <p id="summary-set-name" class="text-sm font-bold text-sky-700 mt-1"></p>
+              <p id="summary-subtitle" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <div class="inline-block bg-sky-50 border border-sky-100 rounded-3xl px-10 py-5">
+              <p class="text-xs font-bold uppercase text-sky-600">Final Score</p>
+              <p id="summary-score-big" class="font-mono text-4xl font-extrabold text-slate-900 mt-1">8 / 8</p>
+            </div>
+            <div>
+              <button type="button" id="quiz-restart-btn" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
+                ↻ Retake this set
+              </button>
+              <button type="button" id="quiz-menu-btn" class="ml-2 px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                Choose another set (or 👍)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: USER GUIDE & TROUBLESHOOTING        -->
+    <!-- ========================================== -->
+    <section id="tab-guide" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">📖 How to Use CryoMilk</h2>
+        <p class="text-sm text-slate-500 mb-6">Follow these 3 quick steps to run the webcam gesture assessment smoothly.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">1</span>
+            <h3 class="font-bold text-slate-900 mb-1">Allow Camera Access</h3>
+            <p class="text-sm text-slate-600">Open the <strong>Gesture Quiz</strong> tab, click <strong>Start Camera</strong>, and select <em>Allow</em> when your browser asks for webcam permission.</p>
+          </div>
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">2</span>
+            <h3 class="font-bold text-slate-900 mb-1">Frame Your Hand</h3>
+            <p class="text-sm text-slate-600">Hold one hand 40–60 cm from the camera with good front lighting. You'll see a live cyan skeleton drawn over your hand.</p>
+          </div>
+          <div class="bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+            <span class="inline-flex w-8 h-8 rounded-full bg-sky-600 text-white font-bold items-center justify-center text-sm mb-3">3</span>
+            <h3 class="font-bold text-slate-900 mb-1">Hold for 1.5 Seconds</h3>
+            <p class="text-sm text-slate-600">Raise <strong>1–4 fingers</strong> to select Option A–D. Keep it steady while the blue progress ring fills up, then give a <strong>👍 Thumbs Up</strong> to advance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Troubleshooting Accordion -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8 space-y-3">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">🛠️ Troubleshooting &amp; Demo Tips</h3>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50" open>
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Camera permission denied or blank video?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Browsers require <strong>HTTPS</strong> (like GitHub Pages) or <code>localhost</code> for webcam access. Double-clicking a local <code>file://</code> HTML file will block the camera. Also close Zoom/Teams/Meet so nothing else locks your webcam.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Hand gestures are flickering or miscounted?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Avoid sitting with a bright window directly behind you. Keep your palm facing the camera with fingers clearly separated (for 1–4 fingers, tuck your thumb gently inward; for 👍 Thumbs Up, curl all 4 fingers into a fist and point your thumb straight up).
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-200 p-4 open:bg-slate-50">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Embedding inside Google Sites blocks the webcam?</span>
+            <span class="text-sky-600 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slate-600 mt-2">
+            Google Sites iframes occasionally restrict camera permissions. Add a prominent <strong>"Launch Fullscreen App"</strong> button on your Google Site linking directly to your GitHub Pages URL, or use <strong>Mouse Mode / keys 1–4</strong> for instant backup.
+          </p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-sky-100 bg-white py-5 text-center text-xs text-slate-400">
+    CryoMilk • FSD46803 Dairy Products Technology • Powered by Den Penang
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION LOGIC (MODULARIZED FOR REPORT) -->
+  <!-- ========================================== -->
+  <script src="question-bank.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* ============================================================
+         0. GROUP MEMBERS (3 PEOPLE) — EDIT YOUR DETAILS HERE
+      ============================================================ */
+      const GROUP_MEMBERS = [
+        { name: 'Muhammad Danial Bin Mohd Jasni', id: '078152', role: 'Group Leader & Web Developer', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Boy1&top=shortFlat&clothing=blazerAndShirt&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=b6e3f4' },
+        { name: 'Nordiana Binti Saipudin', id: '078625', role: 'Dairy Numeracy & Research', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Girl1&top=longButNotTooLong&clothing=collarAndSweater&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=c0aede' },
+        { name: 'Wan Nur Hafizah Binti Jalaludin', id: '077810', role: 'UI Design & Gesture Testing', photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Girl2&top=bob&clothing=blazerAndSweater&mouth=smile&eyes=happy&facialHairProbability=0&backgroundColor=d1d4f9' }
+      ];
+
+      const getInitials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      document.getElementById('team-grid').innerHTML = GROUP_MEMBERS.map((m, idx) => `
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-100 to-cyan-100 text-sky-800 font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0">
+              ${m.photo ? `<img src="${m.photo}" alt="${m.name}" class="w-full h-full object-cover" />` : (getInitials(m.name) || `M${idx + 1}`)}
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">${m.name}</h3>
+              <p class="text-xs text-slate-500">${m.role}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-200 text-xs">
+            <span class="text-slate-500">Student ID</span>
+            <strong class="font-mono text-sky-700">${m.id}</strong>
+          </div>
+        </div>
+      `).join('');
+
+      /* ============================================================
+         1. NAVIGATION MODULE
+      ============================================================ */
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      let activeTab = 'notes';
+
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          navButtons.forEach(b => {
+            b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+
+          tabPanels.forEach(p => p.classList.remove('active'));
+          document.getElementById(`tab-${activeTab}`).classList.add('active');
+          if (activeTab !== 'quiz' && isCameraRunning) stopCamera();
+        });
+      });
+
+      /* ============================================================
+         2. INTERACTIVE NOTES & CRYOSCOPE SIMULATOR MODULE
+      ============================================================ */
+      const KF_WATER = 1.853; // °C·kg/mol
+      const waterSlider = document.getElementById('water-slider');
+      const baselineSelect = document.getElementById('sim-baseline');
+
+      function updateSimulator() {
+        const addedWaterPct = parseFloat(waterSlider.value);
+        const tBase = parseFloat(baselineSelect.value);
+        const tSample = tBase * (1 - addedWaterPct / 100);
+        const dTf = Math.abs(tSample);
+        const molality = dTf / KF_WATER;
+
+        document.getElementById('sim-water-val').textContent = `${addedWaterPct.toFixed(1)}%`;
+        document.getElementById('sim-fp-val').textContent = `${tSample.toFixed(3)} °C`;
+        document.getElementById('sim-dtf-val').textContent = `${dTf.toFixed(3)} °C`;
+        document.getElementById('sim-mol-val').textContent = `${molality.toFixed(3)} m`;
+        document.getElementById('thermo-bottom-label').textContent = `${tBase.toFixed(3)} °C`;
+
+        const ratioToZero = 1 - (tSample / tBase);
+        const thermoPct = Math.min(100, Math.max(10, 10 + ratioToZero * 90));
+        document.getElementById('thermo-fill').style.height = `${thermoPct}%`;
+
+        const waterLayerH = addedWaterPct * 1.6;
+        document.getElementById('beaker-water').style.height = `${waterLayerH}%`;
+        document.getElementById('beaker-water').textContent = addedWaterPct > 2 ? `+${addedWaterPct}% H₂O` : '';
+        document.getElementById('beaker-milk').style.height = `${Math.max(45, 80 - waterLayerH * 0.5)}%`;
+
+        const statusBox = document.getElementById('sim-status-box');
+        const statusIcon = document.getElementById('sim-status-icon');
+        const statusTitle = document.getElementById('sim-status-title');
+        const statusDesc = document.getElementById('sim-status-desc');
+
+        if (addedWaterPct < 1.5) {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-900';
+          statusIcon.textContent = '✅';
+          statusTitle.textContent = 'PURE MILK — Passes QC Standard';
+          statusDesc.textContent = 'Freezing point is within normal physiological cow milk range.';
+        } else if (addedWaterPct < 3.0) {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-amber-50 border-amber-200 text-amber-900';
+          statusIcon.textContent = '⚠️';
+          statusTitle.textContent = 'SUSPECT / BORDERLINE — Retest Recommended';
+          statusDesc.textContent = 'Slight elevation detected. Check for rinse water carryover in milking lines.';
+        } else {
+          statusBox.className = 'rounded-2xl p-4 border flex items-center justify-between bg-rose-50 border-rose-200 text-rose-900';
+          statusIcon.textContent = '🚨';
+          statusTitle.textContent = 'ADULTERATED — Added Water Detected';
+          statusDesc.textContent = `Exceeds the 3% QC threshold used in this app (${addedWaterPct.toFixed(1)}% estimated added water). Reject batch.`;
+        }
+      }
+
+      waterSlider.addEventListener('input', updateSimulator);
+      baselineSelect.addEventListener('change', updateSimulator);
+      updateSimulator();
+
+      /* ============================================================
+         2B. FPD LAB CALCULATOR & SOLUTE MASS CALCULATOR (ADDED)
+      ============================================================ */
+      const formulaPill = document.getElementById('formula-pill');
+      const formulaPillTip = document.getElementById('formula-pill-tip');
+      let pillOpen = false;
+      function toggleFormulaPill() {
+        pillOpen = !pillOpen;
+        formulaPillTip.innerHTML = pillOpen
+          ? '<strong class="text-sky-700">i</strong> = Van’t Hoff factor · <strong class="text-sky-700">K<sub>f</sub></strong> = solvent constant (1.853 °C·kg/mol) · <strong class="text-sky-700">m</strong> = molality (mol/kg)'
+          : 'Tip: a lower molecular weight solute produces more particles at the same concentration.';
+      }
+      formulaPill.addEventListener('click', toggleFormulaPill);
+      formulaPill.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFormulaPill(); }
+      });
+
+      const fmtNum = (n) => Number(n.toPrecision(6)).toString();
+      const fpdForm = document.getElementById('fpd-calc-form');
+      const fpdResult = document.getElementById('fpd-calc-result');
+      const fpdError = document.getElementById('fpd-calc-error');
+
+      fpdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        fpdError.classList.add('is-hidden');
+        const i = Number(document.getElementById('calc-i').value);
+        const kf = Number(document.getElementById('calc-kf').value);
+        const m = Number(document.getElementById('calc-m').value);
+        const start = Number(document.getElementById('calc-start').value);
+
+        if (![i, kf, m, start].every(Number.isFinite) || i < 0 || kf < 0 || m < 0) {
+          fpdError.textContent = 'Please enter valid non-negative numbers.';
+          fpdError.classList.remove('is-hidden');
+          fpdResult.classList.add('is-hidden');
+          return;
+        }
+        const delta = i * kf * m;
+        document.getElementById('fpd-delta-out').textContent = `${fmtNum(delta)} °C`;
+        document.getElementById('fpd-final-out').textContent = `${fmtNum(start - delta)} °C`;
+        document.getElementById('fpd-steps-out').textContent = `${fmtNum(i)} × ${fmtNum(kf)} × ${fmtNum(m)} = ${fmtNum(delta)} °C`;
+        fpdResult.classList.remove('is-hidden');
+      });
+
+      fpdForm.addEventListener('reset', () => {
+        fpdResult.classList.add('is-hidden');
+        fpdError.classList.add('is-hidden');
+      });
+
+      const massForm = document.getElementById('mass-calc-form');
+      const massOutput = document.getElementById('mass-calc-output');
+      massForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const target = Number(document.getElementById('mass-target').value);
+        const i = Number(document.getElementById('mass-i').value);
+        const kf = Number(document.getElementById('mass-kf').value);
+        const molar = Number(document.getElementById('mass-molar').value);
+        const solvent = Number(document.getElementById('mass-solvent').value);
+        if (![target, i, kf, molar, solvent].every(Number.isFinite) || target < 0 || i <= 0 || kf <= 0 || molar <= 0 || solvent <= 0) return;
+
+        const molality = target / (i * kf);
+        const moles = molality * solvent;
+        const grams = moles * molar;
+        massOutput.classList.remove('is-hidden');
+        massOutput.innerHTML = `
+          <p><strong>Step 1 · Molality:</strong> ${fmtNum(target)} ÷ (${fmtNum(i)} × ${fmtNum(kf)}) = <span class="font-mono font-bold text-sky-700">${fmtNum(molality)} mol/kg</span></p>
+          <p><strong>Step 2 · Moles:</strong> ${fmtNum(molality)} × ${fmtNum(solvent)} kg = <span class="font-mono">${fmtNum(moles)} mol</span></p>
+          <p><strong>Step 3 · Solute mass:</strong> ${fmtNum(moles)} × ${fmtNum(molar)} g/mol</p>
+          <p class="font-mono text-base font-extrabold text-emerald-700 pt-1">${fmtNum(grams)} g of solute required</p>
+        `;
+      });
+
+      /* ============================================================
+         3. PRACTICE LAB ENGINE (DIAGNOSTIC NUMERIC FEEDBACK)
+      ============================================================ */
+      let practiceMode = 'water';
+      let currentProblem = null;
+      let selectedVerdict = null;
+      let practiceStreak = 0;
+
+      const modeWaterBtn = document.getElementById('mode-water-btn');
+      const modeMolBtn = document.getElementById('mode-mol-btn');
+      const inputsModeA = document.getElementById('inputs-mode-a');
+      const inputsModeB = document.getElementById('inputs-mode-b');
+      const verdictBtns = document.querySelectorAll('.verdict-btn');
+      const feedbackBox = document.getElementById('practice-feedback');
+
+      function setPracticeMode(mode) {
+        practiceMode = mode;
+        if (mode === 'water') {
+          modeWaterBtn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          modeWaterBtn.classList.remove('text-slate-600');
+          modeMolBtn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+          modeMolBtn.classList.add('text-slate-600');
+          inputsModeA.classList.remove('is-hidden');
+          inputsModeB.classList.add('is-hidden');
+        } else {
+          modeMolBtn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+          modeMolBtn.classList.remove('text-slate-600');
+          modeWaterBtn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+          modeWaterBtn.classList.add('text-slate-600');
+          inputsModeB.classList.remove('is-hidden');
+          inputsModeA.classList.add('is-hidden');
+        }
+        generateProblem();
+      }
+
+      modeWaterBtn.addEventListener('click', () => setPracticeMode('water'));
+      modeMolBtn.addEventListener('click', () => setPracticeMode('molality'));
+
+      verdictBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedVerdict = btn.dataset.verdict;
+          verdictBtns.forEach(b => b.classList.remove('border-sky-600', 'bg-sky-50', 'text-sky-800'));
+          btn.classList.add('border-sky-600', 'bg-sky-50', 'text-sky-800');
+        });
+      });
+
+      function generateProblem() {
+        feedbackBox.classList.add('is-hidden');
+        selectedVerdict = null;
+        verdictBtns.forEach(b => b.classList.remove('border-sky-600', 'bg-sky-50', 'text-sky-800'));
+        document.getElementById('input-water-pct').value = '';
+        document.getElementById('input-dtf').value = '';
+        document.getElementById('input-tf').value = '';
+
+        const sampleId = Math.floor(100 + Math.random() * 900);
+        document.getElementById('practice-badge').textContent = `QC Sample #${sampleId}`;
+
+        if (practiceMode === 'water') {
+          const tBase = -0.550;
+          const possiblePcts = [0, 1.0, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0];
+          const pct = possiblePcts[Math.floor(Math.random() * possiblePcts.length)];
+          const tSample = +(tBase * (1 - pct / 100)).toFixed(3);
+          const verdict = pct >= 3.0 ? 'adulterated' : 'pure';
+          currentProblem = { mode: 'water', tBase, tSample, pct, verdict };
+
+          document.getElementById('practice-prompt').innerHTML =
+            `A raw milk tanker arrives at the dairy plant. The cryoscope records a freezing point of <strong class="font-mono text-sky-700">${tSample.toFixed(3)} °C</strong>. Using a standard pure milk baseline of <strong class="font-mono">−0.550 °C</strong>, calculate the <strong>% Added Water</strong> and determine the QC verdict.`;
+        } else {
+          const molalities = [0.22, 0.24, 0.25, 0.27, 0.29, 0.30];
+          const m = molalities[Math.floor(Math.random() * molalities.length)];
+          const dTf = +(KF_WATER * m).toFixed(3);
+          const tFinal = -dTf;
+          currentProblem = { mode: 'molality', m, dTf, tFinal };
+
+          document.getElementById('practice-prompt').innerHTML =
+            `A milk sample has an effective dissolved solute molality of <strong class="font-mono text-sky-700">${m.toFixed(2)} mol/kg</strong> (with <strong class="font-mono">i = 1</strong>). Given <strong class="font-mono">K<sub>f</sub> = 1.853 °C·kg/mol</strong>, calculate the freezing point depression (<strong>ΔT<sub>f</sub> = i × K<sub>f</sub> × m</strong>) and the final freezing point (<strong>T<sub>f</sub></strong>).`;
+        }
+      }
+
+      document.getElementById('new-problem-btn').addEventListener('click', generateProblem);
+
+      document.getElementById('show-hint-btn').addEventListener('click', () => {
+        feedbackBox.classList.remove('is-hidden');
+        feedbackBox.className = 'rounded-2xl p-5 border text-sm space-y-1 bg-sky-50 border-sky-200 text-sky-900';
+        if (practiceMode === 'water') {
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> <code>% Added Water = ((T_base − T_sample) / T_base) × 100</code>. Substitute <code>T_base = −0.550</code> and <code>T_sample = ${currentProblem.tSample.toFixed(3)}</code>.`;
+        } else {
+          feedbackBox.innerHTML = `<strong>💡 Formula Hint:</strong> First find <code>ΔT_f = i × K_f × m = 1 × 1.853 × ${currentProblem.m.toFixed(2)}</code>. Then remember milk freezes <em>below</em> 0 °C, so <code>T_f = 0 − ΔT_f</code> (negative!).`;
+        }
+      });
+
+      function checkPracticeAnswer() {
+        feedbackBox.classList.remove('is-hidden');
+
+        if (practiceMode === 'water') {
+          const userVal = parseFloat(document.getElementById('input-water-pct').value);
+          if (isNaN(userVal) || !selectedVerdict) {
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-amber-50 border-amber-200 text-amber-900';
+            feedbackBox.innerHTML = '⚠️ Please enter your calculated <strong>% Added Water</strong> and select a <strong>QC Verdict</strong> first.';
+            return;
+          }
+
+          const numCorrect = Math.abs(userVal - currentProblem.pct) <= 0.3;
+          const verdictCorrect = selectedVerdict === currentProblem.verdict;
+
+          if (numCorrect && verdictCorrect) {
+            practiceStreak++;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">✅ Spot on! Both your calculation and QC verdict are correct.</p>
+              <p class="font-mono text-xs">((−0.550 − (${currentProblem.tSample.toFixed(3)})) / −0.550) × 100 = <strong>${currentProblem.pct.toFixed(1)}%</strong> → ${currentProblem.verdict.toUpperCase()}</p>
+              <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
+            document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
+          } else {
+            practiceStreak = 0;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            let diag = '';
+            if (userVal < 0) {
+              diag = 'It looks like a <strong>sign error</strong>! Because both T<sub>base</sub> and T<sub>sample</sub> are negative, dividing two negative numbers gives a <em>positive</em> % Added Water.';
+            } else if (!numCorrect && Math.abs(userVal - (100 - currentProblem.pct)) <= 1.0) {
+              diag = 'You calculated the <strong>% Pure Milk</strong> instead of <strong>% Added Water</strong>! Subtract your number from 100%.';
+            } else if (numCorrect && !verdictCorrect) {
+              diag = `Your math (${currentProblem.pct.toFixed(1)}%) is right, but check the QC threshold: samples with <strong>≥ 3%</strong> added water are flagged as Adulterated.`;
+            } else {
+              diag = `Check your subtraction: <code>(−0.550 − (${currentProblem.tSample.toFixed(3)})) = ${(currentProblem.tBase - currentProblem.tSample).toFixed(3)}</code>, then divide by <code>−0.550</code> and multiply by 100.`;
+            }
+
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">❌ Not quite — here's what to check:</p>
+              <p>${diag}</p>
+              <p class="font-mono text-xs bg-white/70 p-2 rounded-lg">Expected Answer: <strong>${currentProblem.pct.toFixed(1)}%</strong> (${currentProblem.verdict.toUpperCase()})</p>`;
+          }
+        } else {
+          const userDtf = parseFloat(document.getElementById('input-dtf').value);
+          const userTf = parseFloat(document.getElementById('input-tf').value);
+          if (isNaN(userDtf) || isNaN(userTf)) {
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-amber-50 border-amber-200 text-amber-900';
+            feedbackBox.innerHTML = '⚠️ Please fill in both <strong>ΔT<sub>f</sub></strong> and <strong>T<sub>f</sub></strong>.';
+            return;
+          }
+
+          const dtfOk = Math.abs(userDtf - currentProblem.dTf) <= 0.005;
+          const tfOk = Math.abs(userTf - currentProblem.tFinal) <= 0.005;
+
+          if (dtfOk && tfOk) {
+            practiceStreak++;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">✅ Exact! Great cryoscopy calculation.</p>
+              <p class="font-mono text-xs">ΔT<sub>f</sub> = 1 × 1.853 × ${currentProblem.m.toFixed(2)} = <strong>${currentProblem.dTf.toFixed(3)} °C</strong> → T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>
+              <button type="button" id="inline-next-sample" class="mt-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Next Sample →</button>`;
+            document.getElementById('inline-next-sample').addEventListener('click', generateProblem);
+          } else {
+            practiceStreak = 0;
+            document.getElementById('practice-streak').textContent = practiceStreak;
+            let diag = '';
+            if (dtfOk && userTf > 0 && Math.abs(userTf - currentProblem.dTf) <= 0.005) {
+              diag = 'Classic sign slip! Your ΔT<sub>f</sub> is right, but the final freezing point <strong>T<sub>f</sub></strong> must be <strong>negative</strong> (below 0 °C).';
+            } else {
+              diag = `Multiply i (1) × K<sub>f</sub> (1.853) × molality (${currentProblem.m.toFixed(2)}) to get ΔT<sub>f</sub>, then put a negative sign in front for T<sub>f</sub>.`;
+            }
+            feedbackBox.className = 'rounded-2xl p-5 border text-sm bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+            feedbackBox.innerHTML = `
+              <p class="font-bold">❌ Let's fix that step:</p>
+              <p>${diag}</p>
+              <p class="font-mono text-xs bg-white/70 p-2 rounded-lg">Expected: ΔT<sub>f</sub> = <strong>${currentProblem.dTf.toFixed(3)} °C</strong>, T<sub>f</sub> = <strong>${currentProblem.tFinal.toFixed(3)} °C</strong></p>`;
+          }
+        }
+      }
+
+      document.getElementById('check-practice-btn').addEventListener('click', checkPracticeAnswer);
+      generateProblem();
+
+      /* ============================================================
+         4. QUIZ ENGINE (8 DAIRY CRYOSCOPY QUESTIONS)
+      ============================================================ */
+      // Question sets live in question-bank.js (window.QUIZ_SETS)
+
+      let quizIndex = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      let mouseModeEnabled = true;
+
+      const SETS = window.QUIZ_SETS || [];
+      let currentSet = null, currentSetIndex = 0, currentItem = null, currentQuestions = [], quizView = 'menu';
+      const bestScores = {};
+      const refTag = it => it.ref ? ` <em class="text-xs opacity-70">📖 ${it.ref}</em>` : '';
+
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+      }
+      function pickItem(src) {
+        const order = shuffle(src.options.map((_, i) => i));
+        return { q: src.q, explain: src.explain, ref: src.ref || (currentSet && currentSet.ref),
+                 options: order.map(i => src.options[i]), answer: order.indexOf(src.answer) };
+      }
+      function showView(v) {
+        quizView = v;
+        if (v === 'summary') window.dispatchEvent(new CustomEvent('quiz-summary', { detail: { score: quizScore, total: currentQuestions.length, set: currentSet.id } }));
+        const ids = { menu: 'quiz-menu-view', quiz: 'quiz-active-view', summary: 'quiz-summary-view' };
+        for (const k in ids) document.getElementById(ids[k]).classList.toggle('is-hidden', k !== v);
+      }
+      function startSet(i) {
+        currentSetIndex = i; currentSet = SETS[i];
+        currentQuestions = window.getSetQuestions(currentSet);
+        quizIndex = 0; quizScore = 0;
+        showView('quiz');
+        renderQuizQuestion();
+      }
+      function buildSetMenu() {
+        const g = document.getElementById('quiz-set-grid');
+        g.innerHTML = '';
+        if (!SETS.length) {
+          g.innerHTML = '<p class="sm:col-span-2 text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-4">Question bank not found. Keep <b>question-bank.js</b> in the same folder as this page.</p>';
+          return;
+        }
+        SETS.forEach((st, i) => {
+          const n = st.questions ? st.questions.length : st.count;
+          const best = bestScores[st.id] !== undefined ? ` · Best ${bestScores[st.id]}/${n}` : '';
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition';
+          b.innerHTML = `<div class="flex items-center gap-2"><span class="text-2xl">${st.emoji}</span><span class="font-bold text-slate-900 text-sm">${i + 1}. ${st.title}</span></div>` +
+            `<p class="text-xs text-slate-500 mt-1.5">${st.desc}</p><p class="text-[11px] font-mono font-bold text-sky-700 mt-2">${n} questions${best}</p>`;
+          b.addEventListener('click', () => startSet(i));
+          g.appendChild(b);
+        });
+      }
+
+      function clearOptionCharging() {
+        document.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('option-charging'));
+      }
+
+      function highlightChargingOption(idx) {
+        clearOptionCharging();
+        const btn = document.querySelector(`.quiz-opt-btn[data-index="${idx}"]`);
+        if (btn && !quizAnswered) btn.classList.add('option-charging');
+      }
+
+      function renderQuizQuestion() {
+        quizAnswered = false;
+        const item = currentItem = pickItem(currentQuestions[quizIndex]);
+        window.dispatchEvent(new Event('quiz-next'));
+        document.getElementById('quiz-counter').textContent = `Question ${quizIndex + 1} of ${currentQuestions.length}`;
+        document.getElementById('quiz-score').textContent = quizScore;
+        document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / currentQuestions.length) * 100}%`;
+        document.getElementById('quiz-question').textContent = item.q;
+        document.getElementById('quiz-feedback').classList.add('is-hidden');
+        document.getElementById('quiz-next-btn').classList.add('is-hidden');
+
+        const labels = ['A', 'B', 'C', 'D'];
+        const fingerIcons = ['☝️ 1', '✌️ 2', '🤟 3', '🖐️ 4'];
+        const container = document.getElementById('quiz-options');
+        container.innerHTML = '';
+
+        item.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition flex items-center justify-between gap-3';
+          btn.dataset.index = idx;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${labels[idx]}</span>
+              <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt}</span>
+            </div>
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 shrink-0">${fingerIcons[idx]}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (mouseModeEnabled && !quizAnswered) submitQuizAnswer(idx);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function submitQuizAnswer(selectedIdx) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        window.dispatchEvent(new CustomEvent('quiz-explain', { detail: { explain: currentItem.explain, ref: currentItem.ref, answerText: currentItem.options[currentItem.answer] } }));
+        window.dispatchEvent(new CustomEvent('quiz-answer', { detail: selectedIdx === currentItem.answer }));
+        clearOptionCharging();
+
+        const item = currentItem;
+        const isCorrect = selectedIdx === item.answer;
+        if (isCorrect) quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+
+        document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === item.answer) {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-rose-500', 'bg-rose-50');
+          } else {
+            btn.classList.add('opacity-50');
+          }
+        });
+
+        const fb = document.getElementById('quiz-feedback');
+        fb.classList.remove('is-hidden');
+        if (isCorrect) {
+          fb.className = 'rounded-2xl p-4 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
+          fb.innerHTML = `<strong>✅ Correct!</strong> ${item.explain}${refTag(item)}`;
+        } else {
+          fb.className = 'rounded-2xl p-4 border text-sm bg-rose-50 border-rose-200 text-rose-900';
+          fb.innerHTML = `<strong>❌ Incorrect.</strong> ${item.explain}${refTag(item)}`;
+        }
+
+        const nextBtn = document.getElementById('quiz-next-btn');
+        nextBtn.classList.remove('is-hidden');
+        nextBtn.textContent = quizIndex === currentQuestions.length - 1
+          ? 'View Final Score (or 👍 Thumbs Up) →'
+          : 'Next Question (or 👍 Thumbs Up) →';
+      }
+
+      function nextQuizQuestion() {
+        if (!quizAnswered) return;
+        if (quizView === 'summary') { showView('menu'); return; }
+        if (quizIndex < currentQuestions.length - 1) {
+          quizIndex++;
+          renderQuizQuestion();
+        } else {
+          showView('summary');
+          document.getElementById('summary-score-big').textContent = `${quizScore} / ${currentQuestions.length}`;
+          const pct = (quizScore / currentQuestions.length) * 100;
+          const prevBest = bestScores[currentSet.id] || 0;
+          document.getElementById('summary-set-name').textContent = currentSet.title + (quizScore > prevBest ? ' · New best!' : '');
+          bestScores[currentSet.id] = Math.max(prevBest, quizScore);
+          buildSetMenu();
+          document.getElementById('summary-emoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '🔬';
+          document.getElementById('summary-subtitle').textContent =
+            pct >= 80 ? 'Excellent! You have mastered this set.' :
+            pct >= 50 ? 'Solid work! Review the Interactive Notes to sharpen any missed concepts.' :
+            'Keep practicing in the Practice Lab and try the Gesture Quiz again!';
+        }
+      }
+
+      document.getElementById('quiz-next-btn').addEventListener('click', nextQuizQuestion);
+      document.getElementById('quiz-restart-btn').addEventListener('click', () => startSet(currentSetIndex));
+      document.getElementById('quiz-menu-btn').addEventListener('click', () => showView('menu'));
+      document.getElementById('quiz-back-btn').addEventListener('click', () => showView('menu'));
+
+      const toggleFallbackBtn = document.getElementById('toggle-fallback-btn');
+      toggleFallbackBtn.addEventListener('click', () => {
+        mouseModeEnabled = !mouseModeEnabled;
+        toggleFallbackBtn.textContent = mouseModeEnabled ? '🖱️ Mouse Mode: ON' : '🖱️ Mouse Mode: OFF';
+        toggleFallbackBtn.className = mouseModeEnabled
+          ? 'py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition'
+          : 'py-2.5 px-3.5 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs transition';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (activeTab !== 'quiz' || !mouseModeEnabled) return;
+        if (quizView === 'menu') {
+          const n = parseInt(e.key, 10);
+          if (n >= 1 && n <= SETS.length) startSet(n - 1);
+          return;
+        }
+        if (['1', '2', '3', '4'].includes(e.key) && !quizAnswered) {
+          submitQuizAnswer(parseInt(e.key, 10) - 1);
+        } else if (e.key === 'Enter' && quizAnswered) {
+          nextQuizQuestion();
+        }
+      });
+
+      buildSetMenu();
+      showView('menu');
+
+      /* ============================================================
+         5. NATIVE WEBCAM + MEDIAPIPE HANDS GESTURE CONTROLLER
+      ============================================================ */
+      const videoEl = document.getElementById('webcam-video');
+      const canvasEl = document.getElementById('webcam-canvas');
+      const canvasCtx = canvasEl.getContext('2d');
+      const startCamBtn = document.getElementById('start-cam-btn');
+      const stopCamBtn = document.getElementById('stop-cam-btn');
+      const camPlaceholder = document.getElementById('cam-placeholder');
+      const camStatusPill = document.getElementById('cam-status-pill');
+      const gestureHud = document.getElementById('gesture-hud');
+      const gestureLabel = document.getElementById('gesture-label');
+      const gestureSub = document.getElementById('gesture-sub');
+      const holdRing = document.getElementById('hold-ring');
+      const camErrorBox = document.getElementById('cam-error-box');
+
+      const HAND_BONES = [
+        [0,1],[1,2],[2,3],[3,4],
+        [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20],[0,17]
+      ];
+
+      let mpHands = null;
+      let mediaStream = null;
+      let animFrameId = null;
+      let isCameraRunning = false;
+      let isSendingFrame = false;
+      let modelReady = false;
+
+      let currentHeldGesture = null;
+      let holdStartTime = 0;
+      let gestureCooldownUntil = 0;
+      const HOLD_DURATION_MS = 1500;
+      const RING_CIRCUMFERENCE = 94.25;
+
+      function drawHandSkeleton(ctx, landmarks, w, h) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        HAND_BONES.forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
+          ctx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
+          ctx.stroke();
+        });
+
+        landmarks.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#0284C7';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        });
+      }
+
+      function classifyGesture(landmarks) {
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const up = (tip, pip) => dist(landmarks[tip], landmarks[0]) > dist(landmarks[pip], landmarks[0]);
+        const indexUp = up(8, 6);
+        const middleUp = up(12, 10);
+        const ringUp = up(16, 14);
+        const pinkyUp = up(20, 18);
+        const count = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
+        const thumbUp =
+          landmarks[4].y < landmarks[3].y &&
+          landmarks[4].y < landmarks[2].y &&
+          landmarks[4].y < landmarks[5].y - 0.03;
+
+        if (count === 0 && thumbUp) {
+          return { code: 'THUMBS_UP', label: '👍 Thumbs Up', sub: 'Hold to advance' };
+        }
+        if (count >= 1 && count <= 4) {
+          const optLetters = ['A', 'B', 'C', 'D'];
+          return {
+            code: `OPT_${count}`,
+            index: count - 1,
+            label: `${count} Finger${count > 1 ? 's' : ''}`,
+            sub: `Hold for Option ${optLetters[count - 1]}`
+          };
+        }
+        return null;
+      }
+
+      function updateHoldProgress(gesture) {
+        if (quizView === 'menu') return;
+        const now = performance.now();
+        if (now < gestureCooldownUntil) {
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        if (!gesture) {
+          currentHeldGesture = null;
+          holdStartTime = 0;
+          gestureLabel.textContent = 'Hand Ready';
+          gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        if (!quizAnswered && gesture.code === 'THUMBS_UP') {
+          gestureLabel.textContent = '👍 Detected';
+          gestureSub.textContent = 'Answer first (1–4 fingers)';
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+        if (quizAnswered && gesture.code.startsWith('OPT_')) {
+          gestureLabel.textContent = gesture.label;
+          gestureSub.textContent = 'Show 👍 for Next';
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+          return;
+        }
+
+        gestureLabel.textContent = gesture.label;
+        gestureSub.textContent = gesture.sub;
+
+        if (gesture.code.startsWith('OPT_')) {
+          highlightChargingOption(gesture.index);
+        } else {
+          clearOptionCharging();
+        }
+
+        if (currentHeldGesture !== gesture.code) {
+          currentHeldGesture = gesture.code;
+          holdStartTime = now;
+        }
+
+        const elapsed = now - holdStartTime;
+        const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+        holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        if (progress >= 1) {
+          gestureCooldownUntil = now + 1200;
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+
+          if (gesture.code.startsWith('OPT_') && !quizAnswered) {
+            submitQuizAnswer(gesture.index);
+          } else if (gesture.code === 'THUMBS_UP' && quizAnswered) {
+            nextQuizQuestion();
+          }
+        }
+      }
+
+      function onHandsResults(results) {
+        if (!isCameraRunning) return;
+        if (!modelReady) {
+          modelReady = true;
+          camStatusPill.textContent = '● Live Tracking';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        const w = videoEl.videoWidth || 640;
+        const h = videoEl.videoHeight || 480;
+        if (canvasEl.width !== w || canvasEl.height !== h) {
+          canvasEl.width = w;
+          canvasEl.height = h;
+        }
+
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, w, h);
+        canvasCtx.drawImage(results.image, 0, 0, w, h);
+
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+          const landmarks = results.multiHandLandmarks[0];
+          drawHandSkeleton(canvasCtx, landmarks, w, h);
+          const gesture = classifyGesture(landmarks);
+          updateHoldProgress(gesture);
+        } else {
+          gestureLabel.textContent = 'No Hand';
+          gestureSub.textContent = quizAnswered ? 'Show 👍 for Next' : 'Show 1–4 fingers';
+          currentHeldGesture = null;
+          holdRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          clearOptionCharging();
+        }
+        canvasCtx.restore();
+      }
+
+      async function processVideoLoop() {
+        if (!isCameraRunning) return;
+        if (videoEl.readyState >= 2 && mpHands && !isSendingFrame) {
+          isSendingFrame = true;
+          try {
+            await mpHands.send({ image: videoEl });
+          } catch (err) {
+            console.warn('MediaPipe frame skipped:', err);
+          } finally {
+            isSendingFrame = false;
+          }
+        }
+        animFrameId = requestAnimationFrame(processVideoLoop);
+      }
+
+      function stopCamera() {
+        isCameraRunning = false;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        videoEl.srcObject = null;
+        canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+        clearOptionCharging();
+        camPlaceholder.classList.remove('is-hidden');
+        gestureHud.classList.add('is-hidden');
+        stopCamBtn.classList.add('is-hidden');
+        startCamBtn.classList.remove('is-hidden');
+        startCamBtn.disabled = false;
+        camStatusPill.textContent = 'Camera Off';
+        camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      startCamBtn.addEventListener('click', async () => {
+        camErrorBox.classList.add('is-hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = '<strong>Webcam API unavailable:</strong> Open this page over <strong>HTTPS</strong> (GitHub Pages) or <code>localhost</code>. Mouse Mode &amp; keys 1–4 remain active!';
+          return;
+        }
+        if (typeof window.Hands === 'undefined') {
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = '<strong>MediaPipe library failed to load:</strong> Check your internet connection and refresh the page.';
+          return;
+        }
+
+        try {
+          startCamBtn.disabled = true;
+          camStatusPill.textContent = 'Starting...';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+            audio: false
+          });
+          videoEl.srcObject = mediaStream;
+          await videoEl.play();
+
+          if (!mpHands) {
+            mpHands = new window.Hands({
+              locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
+            });
+            mpHands.setOptions({
+              maxNumHands: 1,
+              modelComplexity: 1,
+              minDetectionConfidence: 0.7,
+              minTrackingConfidence: 0.6
+            });
+            mpHands.onResults(onHandsResults);
+          }
+
+          isCameraRunning = true;
+          camPlaceholder.classList.add('is-hidden');
+          gestureHud.classList.remove('is-hidden');
+          startCamBtn.classList.add('is-hidden');
+          stopCamBtn.classList.remove('is-hidden');
+          camStatusPill.textContent = 'Loading model…';
+          modelReady = false;
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+
+          processVideoLoop();
+        } catch (err) {
+          stopCamera();
+          camStatusPill.textContent = 'Camera Error';
+          camStatusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+          camErrorBox.classList.remove('is-hidden');
+          camErrorBox.innerHTML = `<strong>Camera couldn't start:</strong> ${err.message || 'Permission denied.'} Ensure you are on <strong>HTTPS</strong> and no other app is using the camera. Mouse Mode remains active!`;
+        }
+      });
+
+      stopCamBtn.addEventListener('click', stopCamera);
+    });
+  </script>
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var icons = ['❄️', '✨', '💧', '❄️'];
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('input,textarea,select')) return;
+    for (var i = 0; i < 6; i++) {
+      var p = document.createElement('span'), a = Math.PI * 2 * i / 6 + Math.random() * 0.6, d = 40 + Math.random() * 40;
+      p.className = 'fx-particle'; p.textContent = icons[i % icons.length];
+      p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px';
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      document.body.appendChild(p);
+      setTimeout(function (el) { el.remove(); }, 700, p);
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.ex-snow{position:fixed;top:-30px;z-index:5;color:#7dd3fc;opacity:.7;pointer-events:none;animation:exFall linear forwards}@keyframes exFall{to{transform:translateY(110vh) rotate(360deg)}}.ex-pop{animation:exPop .35s}@keyframes exPop{50%{transform:translateX(-50%) scale(1.4)}}';
+  document.head.appendChild(css);
+  var save = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, load = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  function mk(id, style) { var d = document.createElement('div'); d.id = id; d.style.cssText = style; document.body.appendChild(d); return d; }
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var BADGES = { perfect: ['🏆', 'Perfect Score'], detective: ['🕵️', 'Water Detective'], combo: ['🔥', 'Hot Streak'], master: ['🎓', 'Cryo Master'], mixer: ['🎲', 'Challenger'], explorer: ['🧭', 'Explorer'] };
+  var earned = JSON.parse(load('cryoBadges') || '{}'), doneSets = JSON.parse(load('cryoSets') || '{}');
+  var toast = mk('ex-toast', 'position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:10001;background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font:700 14px system-ui;transition:transform .4s;pointer-events:none;white-space:nowrap');
+  function say(t) { toast.textContent = t; toast.style.transform = 'translateX(-50%) translateY(0)'; clearTimeout(say.t); say.t = setTimeout(function () { toast.style.transform = 'translateX(-50%) translateY(-90px)'; }, 2600); }
+  function shelf() {
+    var m = document.getElementById('quiz-menu-view'); if (!m) return;
+    var sh = document.getElementById('ex-shelf');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'ex-shelf'; sh.className = 'flex flex-wrap gap-2 pt-1'; m.appendChild(sh); }
+    sh.innerHTML = Object.keys(BADGES).map(function (k) {
+      var on = earned[k];
+      return '<span title="' + BADGES[k][1] + '" class="text-xs font-bold px-2.5 py-1 rounded-full border ' + (on ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400') + '" style="' + (on ? '' : 'filter:grayscale(1);opacity:.7') + '">' + BADGES[k][0] + ' ' + BADGES[k][1] + '</span>';
+    }).join('');
+  }
+  function unlockBadge(k) { if (earned[k]) return; earned[k] = 1; save('cryoBadges', JSON.stringify(earned)); say('🏅 Badge unlocked: ' + BADGES[k][1]); shelf(); }
+  shelf();
+
+  function snow(n, burst, emo, big) {
+    for (var i = 0; i < n; i++) {
+      var f = document.createElement('span'); f.className = 'ex-snow';
+      f.textContent = emo ? emo[i % emo.length] : '❄';
+      f.style.left = (Math.random() * 100) + 'vw'; f.style.fontSize = ((big ? 18 : 10) + Math.random() * 14) + 'px';
+      f.style.animationDuration = (burst ? 1.8 + Math.random() * 1.6 : 5 + Math.random() * 5) + 's';
+      if (burst) { f.style.zIndex = 9500; f.style.opacity = 1; }
+      document.body.appendChild(f); setTimeout(function (el) { el.remove(); }, burst ? 3600 : 11000, f);
+    }
+  }
+
+  // Streak combo, vibration, badges
+  var streak = 0; window.__streak = 0;
+  var combo = mk('ex-combo', 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9500;font:800 22px system-ui;color:#ea580c;text-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none;opacity:0;transition:opacity .3s');
+  window.addEventListener('quiz-answer', function (e) {
+    if (e.detail) { streak++; if (streak >= 5) unlockBadge('combo'); } else streak = 0;
+    window.__streak = streak;
+    if (streak >= 2) { combo.textContent = '🔥 ×' + streak; combo.style.opacity = 1; combo.classList.remove('ex-pop'); void combo.offsetWidth; combo.classList.add('ex-pop'); } else combo.style.opacity = 0;
+    if (navigator.vibrate) navigator.vibrate(e.detail ? 30 : [60, 40, 60]);
+  });
+  window.addEventListener('quiz-summary', function (e) {
+    var d = e.detail || {}; streak = 0; window.__streak = 0; combo.style.opacity = 0;
+    if (d.score === d.total) { unlockBadge('perfect'); if (!still) snow(45, true, ['🎉', '✨', '🥛', '❄️'], true); if (d.set === 'water') unlockBadge('detective'); }
+    doneSets[d.set] = 1; save('cryoSets', JSON.stringify(doneSets));
+    if (d.set === 'mixed') unlockBadge('mixer');
+    if (['mix', 'concepts', 'normal', 'uses', 'water', 'calc'].every(function (k) { return doneSets[k]; })) unlockBadge('master');
+  });
+
+  // Explorer progress pill
+  var tabs = document.querySelectorAll('[data-tab]'), seen = {};
+  var pill = mk('ex-prog', 'position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9500;background:#fff;border:2px solid #bae6fd;color:#0369a1;font:700 12px system-ui;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(2,132,199,.15)');
+  function prog() { pill.textContent = '🧭 Explored ' + Object.keys(seen).length + '/' + tabs.length; }
+  if (tabs.length) { seen[tabs[0].dataset.tab] = 1; prog(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    seen[b.dataset.tab] = 1; prog(); if (Object.keys(seen).length === tabs.length) unlockBadge('explorer');
+  });
+
+  // Frost mode (snowfall) toggle
+  var frost = load('cryoFrost') === '1', fb = document.createElement('button');
+  fb.type = 'button'; fb.id = 'frost-toggle'; fb.textContent = '❄️'; fb.setAttribute('aria-label', 'Toggle snowfall');
+  fb.style.cssText = 'position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25);opacity:' + (frost ? 1 : 0.55);
+  fb.addEventListener('click', function () { frost = !frost; save('cryoFrost', frost ? '1' : '0'); fb.style.opacity = frost ? 1 : 0.55; });
+  document.body.appendChild(fb);
+  setInterval(function () { if (frost && !still && !document.hidden) snow(1); }, 450);
+
+  // Easter egg: click the title 5 times
+  var h = document.querySelector('h1:not(#pl-title)'), clicks = 0, tm;
+  if (h) { h.style.cursor = 'pointer'; h.addEventListener('click', function () {
+    clicks++; clearTimeout(tm); tm = setTimeout(function () { clicks = 0; }, 1500);
+    if (clicks >= 5) { clicks = 0; if (window.__play) window.__play('moo'); snow(70, true); say('🐄 Moo! You found the secret cow!'); }
+  }); }
+})();
+</script>
+<script>
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '#quiz-feedback{display:none!important}.ice-crystal{position:absolute;color:#e0f2fe;text-shadow:0 0 6px #38bdf8;animation:icePop .6s ease-out both}@keyframes icePop{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:scale(1) rotate(0);opacity:.95}}' +
+    '.cow-bounce{animation:cowB .6s ease}@keyframes cowB{30%{transform:translateY(-18px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}' +
+    '.cow-shake{animation:cowS .5s ease}@keyframes cowS{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}';
+  document.head.appendChild(css);
+
+  /* ---------- Ice crystal freeze test (simulator beaker) ---------- */
+  var beaker = document.getElementById('beaker-milk');
+  if (beaker) {
+    var box = beaker.parentElement, wrap = box.parentElement;
+    var layer = document.createElement('div'); layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+    var frost = document.createElement('div'); frost.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(186,230,253,.8),rgba(125,211,252,.25));opacity:0';
+    layer.appendChild(frost); box.appendChild(layer);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'freeze-btn';
+    btn.className = 'mt-3 px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white'; btn.textContent = '🧊 Freeze test';
+    var read = document.createElement('p'); read.className = 'text-xs font-mono font-bold text-sky-200 mt-2 text-center'; read.style.cssText = 'white-space:pre-line;min-height:3.6em';
+    wrap.appendChild(btn); wrap.appendChild(read);
+    var raf = 0, crystals = [];
+    var f3 = function (n) { return (n < 0 ? '−' : '+') + Math.abs(n).toFixed(3) + ' °C'; };
+    function spawn() {
+      var c = document.createElement('span'); c.className = 'ice-crystal'; c.textContent = ['❄', '✦', '❅', '❆'][Math.floor(Math.random() * 4)];
+      c.style.cssText = 'left:' + (Math.random() * 85) + '%;top:' + (10 + Math.random() * 80) + '%;font-size:' + (10 + Math.random() * 18) + 'px';
+      layer.appendChild(c); crystals.push(c);
+    }
+    function reset() { cancelAnimationFrame(raf); crystals.forEach(function (c) { c.remove(); }); crystals = []; frost.style.opacity = 0; read.textContent = ''; btn.textContent = '🧊 Freeze test'; btn.disabled = false; }
+    function run() {
+      reset(); btn.disabled = true; btn.textContent = 'Cooling…';
+      var tf = parseFloat(document.getElementById('sim-fp-val').textContent), water = parseFloat(document.getElementById('sim-water-val').textContent) || 0;
+      var t0 = 1.0, tEnd = tf - 0.22, DUR = 5500, st = performance.now(), nuc = null;
+      (function step(now) {
+        var p = Math.min((now - st) / DUR, 1), temp = t0 + (tEnd - t0) * p, below = Math.max(0, Math.min(1, (tf - temp) / 0.2));
+        if (temp <= tf && nuc === null) { nuc = temp; if (window.__play) window.__play('clink'); }
+        var want = Math.round(below * 28); while (crystals.length < want) spawn();
+        frost.style.opacity = below * 0.7;
+        read.textContent = '🌡 ' + f3(temp) + (nuc !== null ? '\n❄ First crystals at ' + f3(nuc) : '');
+        if (p < 1) raf = requestAnimationFrame(step);
+        else { btn.disabled = false; btn.textContent = '↻ Melt & retry'; if (water > 0) read.textContent += '\n💧 Added water: freezes at a warmer temperature'; }
+      })(st);
+    }
+    btn.addEventListener('click', run);
+    ['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target.id === 'sim-baseline' || e.target.type === 'range') reset(); }); });
+  }
+
+  /* ---------- Cow mascot (Gesture Quiz tab) ---------- */
+  var cw = document.createElement('div');
+  cw.style.cssText = 'position:fixed;left:16px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:9400;display:none;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(380px,80vw)';
+  cw.innerHTML = '<div id="cow" style="font-size:52px;line-height:1;position:relative">🐮<span id="cow-fx" style="position:absolute;right:-8px;top:-6px;font-size:20px"></span></div>' +
+    '<div id="cow-say" style="background:#fff;border:2px solid #bae6fd;border-radius:14px 14px 14px 4px;padding:8px 12px;font:600 13px/1.45 system-ui;max-height:45vh;overflow:auto;color:#0f172a;box-shadow:0 6px 18px rgba(2,132,199,.2);opacity:0;transition:opacity .25s"></div>';
+  document.body.appendChild(cw);
+  var cow = cw.querySelector('#cow'), fx = cw.querySelector('#cow-fx'), say = cw.querySelector('#cow-say'), tm, lastExplain = '';
+  function speak(t, ms) { say.textContent = t; say.style.opacity = 1; clearTimeout(tm); tm = setTimeout(function () { say.style.opacity = 0; }, ms || 4000); }
+  function act(cls, emo) { cow.classList.remove('cow-bounce', 'cow-shake'); void cow.offsetWidth; cow.classList.add(cls); fx.textContent = emo; setTimeout(function () { fx.textContent = ''; }, 1500); }
+  setInterval(function () {
+    var p = document.getElementById('tab-quiz'), on = !!(p && p.classList.contains('active') && !document.getElementById('preloader'));
+    var was = cw.style.display !== 'none'; cw.style.display = on ? 'flex' : 'none';
+    if (on && !was) speak('Moo! Pick a set and I will cheer you on! 🐄', 4500);
+  }, 400);
+  cow.style.pointerEvents = 'auto'; cow.style.cursor = 'pointer';
+  cow.setAttribute('role', 'button'); cow.setAttribute('tabindex', '0'); cow.setAttribute('aria-label', 'Tap the cow');
+  function moo(e) { e.stopPropagation(); act('cow-bounce', '🎵'); speak('Mooooo! 🐄', 2500); if (window.__play) window.__play('moo'); }
+  cow.addEventListener('click', moo);
+  cow.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moo(e); } });
+  var PRAISE = ['Moo-velous! 🎉', 'Udderly correct!', 'Cream of the crop! 🥛', 'Nice one!'];
+  window.addEventListener('quiz-explain', function (e) { lastExplain = e.detail || {}; });
+  window.addEventListener('quiz-next', function () { clearTimeout(tm); say.style.opacity = 0; });
+  window.addEventListener('quiz-answer', function (e) {
+    var d = lastExplain, info = (d.explain || '') + (d.ref ? ' 📖 ' + d.ref : '');
+    if (e.detail) { var s = window.__streak || 0; act('cow-bounce', '✨'); speak('✅ ' + (s >= 3 ? 'Hot streak ×' + s + '! 🔥 ' : PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' ') + info, 25000); }
+    else { act('cow-shake', '💧'); speak('❌ Not quite. The answer is “' + d.answerText + '”. ' + info, 25000); }
+  });
+  window.addEventListener('quiz-summary', function (e) {
+    var d = e.detail || {}; act('cow-bounce', '🎉');
+    speak(d.score === d.total ? 'Perfect! Moo-velous! 🏆' : 'You got ' + d.score + '/' + d.total + '. Pick another set! 🐄', 6000);
+  });
+})();
+</script>
+<button type="button" id="snd-toggle" aria-label="Toggle sound" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25)">🔊</button>
+<script>
+(function () {
+  var ctx = null, master = null, muted = false, bgm = { on: false, timer: null, next: 0, step: 0, gain: null };
+  try { muted = localStorage.getItem('sndMuted') === '1'; } catch (e) {}
+  var btn = document.getElementById('snd-toggle');
+  var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  function ui() { btn.textContent = muted ? '🔇' : '🔊'; btn.setAttribute('aria-pressed', String(!muted)); }
+  function unlock() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  function tone(f, t0, dur, type, vol, slideTo, dest) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function mooVoice(t, p) {
+    var o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(), d = p.dur;
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(p.a, t); o.frequency.linearRampToValueAtTime(p.b, t + d * 0.3); o.frequency.linearRampToValueAtTime(p.c, t + d);
+    lfo.frequency.value = 4.5; lg.gain.value = p.b * 0.025; lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(p.v, t + 0.08); g.gain.setValueAtTime(p.v, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    [p.f1, p.f2].forEach(function (fr, i) {
+      var f = ctx.createBiquadFilter(), fg = ctx.createGain();
+      f.type = 'bandpass'; f.Q.value = 3.5;
+      f.frequency.setValueAtTime(fr[0], t); f.frequency.linearRampToValueAtTime(fr[1], t + d * 0.3); f.frequency.linearRampToValueAtTime(fr[2], t + d);
+      fg.gain.value = i ? 0.7 : 1; o.connect(f); f.connect(fg); fg.connect(g);
+    });
+    g.connect(master); o.start(t); lfo.start(t); o.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
+  }
+  // ---- YOUR OWN MOO: put sound files (mp3/wav/ogg) in the same folder as this page and list them here ----
+  var MOO_FILES = ['moo.mp3'];   // e.g. ['moo.mp3', 'moo2.wav']; one is picked at random. If none load, the built-in moo plays.
+  var mooClips = [];
+  MOO_FILES.forEach(function (src) {
+    var a = new Audio(); a.preload = 'auto';
+    a.addEventListener('canplaythrough', function () { if (mooClips.indexOf(a) < 0) mooClips.push(a); });
+    a.src = src;
+  });
+  var sfx = {
+    click: function (t) { tone(700, t, 0.06, 'square', 0.05, 420); },
+    pop: function (t) { tone(420, t, 0.12, 'sine', 0.16, 1100); },
+    clink: function (t) { tone(1320, t, 0.25, 'triangle', 0.1); tone(1980, t + 0.03, 0.2, 'sine', 0.05); },
+    good: function (t) { var up = Math.min(window.__streak || 0, 6) * 2; [72, 76, 79, 84].forEach(function (m, i) { tone(hz(m + up), t + i * 0.07, 0.25, 'triangle', 0.12); }); },
+    bad: function (t) { tone(220, t, 0.28, 'sawtooth', 0.08, 110); tone(165, t + 0.12, 0.3, 'sawtooth', 0.07, 82); },
+    win: function (t) { [72, 74, 76, 79, 81, 84, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.09, 0.3, 'triangle', 0.12); }); },
+    moo: function (t) {
+      if (mooClips.length) {
+        var clip = mooClips[Math.floor(Math.random() * mooClips.length)];
+        clip.currentTime = 0; clip.volume = 1;
+        var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
+        return;
+      }
+      var classic = { a: 190, b: 235, c: 165, dur: 1.5, v: 0.9, f1: [500, 750, 450], f2: [1100, 1400, 950] };
+      var calf = { a: 330, b: 410, c: 300, dur: 0.9, v: 0.9, f1: [650, 900, 600], f2: [1500, 1900, 1300] };
+      var short = { a: 200, b: 240, c: 180, dur: 0.55, v: 0.9, f1: [500, 750, 480], f2: [1100, 1400, 1000] };
+      var r = Math.floor(Math.random() * 3);
+      if (r === 0) mooVoice(t, classic); else if (r === 1) mooVoice(t, calf); else { mooVoice(t, short); mooVoice(t + 0.65, short); }
+    },
+    done: function (t) { [76, 79, 83, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.1, 0.5, 'sine', 0.1); }); }
+  };
+  function play(n) { if (muted) return; unlock(); if (ctx) sfx[n](ctx.currentTime); }
+  window.__play = play;
+
+  // Background music: looping C - Am - F - G arpeggio
+  var CH = [{ b: 48, t: [60, 64, 67] }, { b: 45, t: [57, 60, 64] }, { b: 41, t: [53, 57, 60] }, { b: 43, t: [55, 59, 62] }];
+  var ARP = [0, 1, 2, 1, 0, 1, 2, 1], STEP = 60 / 112 / 2;
+  function sched() {
+    while (bgm.next < ctx.currentTime + 0.35) {
+      var ch = CH[Math.floor(bgm.step / 8) % 4], si = bgm.step % 8;
+      tone(hz(ch.t[ARP[si]] + 12), bgm.next, 0.22, 'triangle', 0.35, null, bgm.gain);
+      if (si % 4 === 0) tone(hz(ch.b), bgm.next, 0.5, 'sine', 0.5, null, bgm.gain);
+      bgm.next += STEP; bgm.step++;
+    }
+  }
+  function bgmStart() {
+    bgm.on = true; bgm.gain = ctx.createGain();
+    bgm.gain.gain.setValueAtTime(0, ctx.currentTime); bgm.gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 1);
+    bgm.gain.connect(master); bgm.next = ctx.currentTime + 0.1; bgm.step = 0;
+    bgm.timer = setInterval(sched, 120);
+  }
+  function bgmStop() {
+    bgm.on = false; clearInterval(bgm.timer);
+    var g = bgm.gain; g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+    setTimeout(function () { g.disconnect(); }, 700);
+  }
+  function syncBgm() {
+    var p = document.getElementById('tab-quiz');
+    var want = !muted && ctx && !document.hidden && p && p.classList.contains('active') && !document.getElementById('preloader');
+    if (want && !bgm.on) bgmStart(); else if (!want && bgm.on) bgmStop();
+  }
+  setInterval(syncBgm, 400);
+  document.addEventListener('visibilitychange', syncBgm);
+
+  // Events
+  document.addEventListener('pointerdown', function (e) {
+    unlock();
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('.pl-flake')) play('pop'); else if (t.closest('.pl-glass')) play('clink');
+  }, true);
+  document.addEventListener('keydown', unlock, true);
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('input,textarea,select,#snd-toggle,.pl-flake,.pl-glass')) return;
+    play('click');
+  });
+  window.addEventListener('quiz-answer', function (e) { play(e.detail ? 'good' : 'bad'); });
+  window.addEventListener('quiz-summary', function () { setTimeout(function () { play('win'); }, 250); });
+  window.addEventListener('pl-done', function () { play('done'); });
+  btn.addEventListener('click', function () {
+    unlock(); muted = !muted;
+    try { localStorage.setItem('sndMuted', muted ? '1' : '0'); } catch (e) {}
+    if (master) master.gain.value = muted ? 0 : 1;
+    ui(); syncBgm(); if (!muted) play('click');
+  });
+  ui();
+})();
+</script>
+</body>
+</html>
