@@ -393,132 +393,219 @@
     <!-- TAB 2: FPD LAB CALCULATOR (ADDED)          -->
     <!-- ========================================== -->
     <section id="tab-calculator" class="tab-panel space-y-6">
-      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Left: Formula Pill & Explanation -->
-          <div class="lg:col-span-5 space-y-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Activity • Calculate &amp; Explore</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">FPD Lab Calculator</h2>
-            <p class="text-sm text-slate-500 leading-relaxed">
-              Enter the Van’t Hoff factor (<em>i</em>), solvent constant (<em>K<sub>f</sub></em>), molality (<em>m</em>), and starting freezing point to see the step-by-step calculation and final freezing point.
-            </p>
 
-            <!-- Clickable Formula Pill -->
-            <div id="formula-pill" role="button" tabindex="0" class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl border border-sky-200 bg-sky-50/50 hover:bg-sky-50 shadow-sm cursor-pointer transition select-none">
-              <span class="font-serif italic font-bold text-xl text-slate-900">ΔT<sub>f</sub> = i × K<sub>f</sub> × m</span>
-              <span class="text-xs font-semibold text-slate-500">click for symbol meanings</span>
-            </div>
-            <p id="formula-pill-tip" class="text-xs text-slate-600 leading-relaxed min-h-[36px]">
-              Tip: a lower molecular weight solute produces more particles at the same concentration.
-            </p>
+      <!-- Intro + quick jump -->
+      <div class="bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+          <div class="max-w-xl">
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Lab calculators</h2>
+            <p class="text-sky-100 text-sm sm:text-base leading-relaxed">Change any value and the answer updates as you type. Pick a preset to see how pure and watered milk compare.</p>
           </div>
-
-          <!-- Right: Calculator Form Card -->
-          <div class="lg:col-span-7">
-            <form id="fpd-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 space-y-5">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="calc-i" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>Van’t Hoff factor</span>
-                    <span class="text-slate-400 font-mono">i</span>
-                  </label>
-                  <input id="calc-i" type="number" min="0" step="any" value="1" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="calc-kf" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>Water constant</span>
-                    <span class="text-slate-400 font-mono">K<sub>f</sub> · °C kg/mol</span>
-                  </label>
-                  <input id="calc-kf" type="number" min="0" step="any" value="1.853" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="calc-m" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>Molality</span>
-                    <span class="text-slate-400 font-mono">m · mol/kg</span>
-                  </label>
-                  <input id="calc-m" type="number" min="0" step="any" value="0.282" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="calc-start" class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>Starting freezing point</span>
-                    <span class="text-slate-400 font-mono">°C</span>
-                  </label>
-                  <input id="calc-start" type="number" step="any" value="0" required class="w-full font-mono text-base font-bold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">
-                  Calculate FPD →
-                </button>
-                <button type="reset" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-sm transition">
-                  Reset
-                </button>
-              </div>
-
-              <p id="fpd-calc-error" class="is-hidden text-xs font-semibold text-rose-600"></p>
-
-              <!-- Result Box -->
-              <div id="fpd-calc-result" class="is-hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                <div>
-                  <span class="block text-xs font-semibold text-emerald-800">Freezing point depression · ΔT<sub>f</sub></span>
-                  <strong id="fpd-delta-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
-                  <small id="fpd-steps-out" class="block font-mono text-[11px] text-emerald-700 mt-1"></small>
-                </div>
-                <div>
-                  <span class="block text-xs font-semibold text-emerald-800">Final freezing point</span>
-                  <strong id="fpd-final-out" class="block font-mono text-xl font-extrabold text-emerald-900 mt-1">—</strong>
-                  <small class="block text-[11px] text-emerald-700 mt-1">based on the starting point above</small>
-                </div>
-              </div>
-            </form>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-jump="cx-card-fpd" class="cx-jump">🧊 Freezing point</button>
+            <button type="button" data-jump="cx-card-water" class="cx-jump">💧 Added water</button>
+            <button type="button" data-jump="cx-card-mass" class="cx-jump">⚖️ Solute mass</button>
           </div>
         </div>
       </div>
 
-      <!-- Solute Mass Challenge Calculator -->
-      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-5 space-y-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Numeracy Challenge</span>
-            <h3 class="text-xl font-extrabold text-slate-900">How much solute is needed?</h3>
-            <p class="text-sm text-slate-500 leading-relaxed">
-              Calculate the target molality first using <strong>m = ΔT<sub>f</sub> ÷ (i × K<sub>f</sub>)</strong>, then convert solute moles into grams. Default example uses sucrose (342 g/mol) in 1 kg of water.
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Freezing point depression -->
+        <div id="cx-card-fpd" class="cx-card bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8 flex flex-col gap-5">
+          <div class="flex items-center gap-3">
+            <span class="cx-icon bg-sky-50 border border-sky-100" aria-hidden="true">🧊</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 leading-tight">Freezing point depression</h3>
+              <p class="text-xs text-slate-500">How far a solute pushes the freezing point down</p>
+            </div>
+          </div>
+
+          <div>
+            <div id="formula-pill" role="button" tabindex="0" class="cx-formula">
+              <span class="font-serif italic font-bold text-lg">ΔT<sub>f</sub> = i × K<sub>f</sub> × m</span>
+              <small>Tap for symbol meanings</small>
+            </div>
+            <p id="formula-pill-tip" class="text-xs text-slate-600 leading-relaxed min-h-[36px] mt-2">
+              Tip: a lower molecular weight solute produces more particles at the same concentration.
             </p>
           </div>
-          <div class="lg:col-span-7">
-            <form id="mass-calc-form" class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label for="mass-target" class="block text-xs font-bold text-slate-700 mb-1">Target ΔT<sub>f</sub> (°C)</label>
-                  <input id="mass-target" type="number" min="0" step="any" value="0.522" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="mass-i" class="block text-xs font-bold text-slate-700 mb-1">Factor i</label>
-                  <input id="mass-i" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="mass-kf" class="block text-xs font-bold text-slate-700 mb-1">Constant K<sub>f</sub></label>
-                  <input id="mass-kf" type="number" min="0.0001" step="any" value="1.853" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="mass-molar" class="block text-xs font-bold text-slate-700 mb-1">Molar mass (g/mol)</label>
-                  <input id="mass-molar" type="number" min="0.0001" step="any" value="342" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div>
-                  <label for="mass-solvent" class="block text-xs font-bold text-slate-700 mb-1">Solvent mass (kg)</label>
-                  <input id="mass-solvent" type="number" min="0.0001" step="any" value="1" required class="w-full font-mono text-sm font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                </div>
-                <div class="flex items-end">
-                  <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition h-[38px]">
-                    Find solute mass →
-                  </button>
+
+          <form id="fpd-calc-form" class="flex-1 flex flex-col gap-4">
+            <div class="cx-chips">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Solute</span>
+              <button type="button" class="cx-chip" data-set='{"calc-i":"1"}'>Lactose (i = 1)</button>
+              <button type="button" class="cx-chip" data-set='{"calc-i":"2"}'>NaCl (i = 2)</button>
+              <button type="button" class="cx-chip" data-set='{"calc-i":"3"}'>CaCl₂ (i = 3)</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calc-i" class="cx-label text-slate-700"><span>Van’t Hoff factor</span><em>i</em></label>
+                <input id="calc-i" type="number" min="0" step="any" value="1" required class="cx-input" />
+              </div>
+              <div>
+                <label for="calc-kf" class="cx-label text-slate-700"><span>Water constant</span><em>K<sub>f</sub></em></label>
+                <input id="calc-kf" type="number" min="0" step="any" value="1.853" required class="cx-input" />
+              </div>
+              <div>
+                <label for="calc-m" class="cx-label text-slate-700"><span>Molality</span><em>mol/kg</em></label>
+                <input id="calc-m" type="number" min="0" step="any" value="0.282" required class="cx-input" />
+              </div>
+              <div>
+                <label for="calc-start" class="cx-label text-slate-700"><span>Starting freezing point</span><em>°C</em></label>
+                <input id="calc-start" type="number" step="any" value="0" required class="cx-input" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">Calculate</button>
+              <button type="reset" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-sm transition">Reset</button>
+            </div>
+
+            <p id="fpd-calc-error" class="is-hidden text-xs font-semibold text-rose-600"></p>
+
+            <div id="fpd-calc-result" class="is-hidden cx-readout mt-auto grid grid-cols-2 gap-4">
+              <div>
+                <span class="lbl">Depression, ΔT<sub>f</sub></span>
+                <strong id="fpd-delta-out" class="big">—</strong>
+                <small id="fpd-steps-out" class="sub"></small>
+              </div>
+              <div>
+                <span class="lbl">Final freezing point</span>
+                <strong id="fpd-final-out" class="big">—</strong>
+                <small class="sub">starting point − ΔT<sub>f</sub></small>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Percentage of added water -->
+        <div id="cx-card-water" class="cx-card bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8 flex flex-col gap-5">
+          <div class="flex items-center gap-3">
+            <span class="cx-icon bg-sky-50 border border-sky-100" aria-hidden="true">💧</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 leading-tight">Percentage of added water</h3>
+              <p class="text-xs text-slate-500">Compare a sample reading with pure milk</p>
+            </div>
+          </div>
+
+          <form id="water-calc-form" class="flex-1 flex flex-col gap-4" novalidate>
+            <div class="cx-chips">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Pure milk</span>
+              <button type="button" class="cx-chip" data-base="-0.512">−0.512</button>
+              <button type="button" class="cx-chip" data-base="-0.522">−0.522 (average)</button>
+              <button type="button" class="cx-chip" data-base="-0.550">−0.550</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="wc-base" class="cx-label text-slate-700"><span>Pure milk freezing point</span><em>T<sub>base</sub> °C</em></label>
+                <input id="wc-base" type="number" step="any" value="-0.522" class="cx-input" />
+              </div>
+              <div>
+                <label for="wc-sample" class="cx-label text-slate-700"><span>Sample reading</span><em>T<sub>sample</sub> °C</em></label>
+                <input id="wc-sample" type="number" step="any" value="-0.450" class="cx-input" />
+              </div>
+            </div>
+
+            <div class="cx-chips">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Try a sample</span>
+              <button type="button" class="cx-chip" data-pct="0">🥛 Pure</button>
+              <button type="button" class="cx-chip" data-pct="2">⚠️ Borderline</button>
+              <button type="button" class="cx-chip" data-pct="10">🚨 Adulterated</button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">Calculate</button>
+              <button type="reset" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-sm transition">Reset</button>
+            </div>
+
+            <p id="wc-error" class="is-hidden text-xs font-semibold text-rose-600"></p>
+
+            <div id="wc-result" class="cx-readout mt-auto" data-tone="good" aria-live="polite">
+              <div class="flex items-center gap-3">
+                <span class="cx-led" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p id="wc-title" class="cx-title">PURE MILK</p>
+                  <p id="wc-desc" class="cx-desc"></p>
                 </div>
               </div>
-              <div id="mass-calc-output" class="is-hidden p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700 space-y-1"></div>
-            </form>
+              <div class="mt-3 flex items-end justify-between gap-4">
+                <div>
+                  <span class="lbl">Added water</span>
+                  <strong id="wc-pct" class="big">0.0 %</strong>
+                </div>
+                <div class="text-right">
+                  <span class="lbl">Working</span>
+                  <small id="wc-step1" class="sub"></small>
+                  <small id="wc-step2" class="sub"></small>
+                </div>
+              </div>
+              <div class="cx-gauge">
+                <div id="wc-pin" class="cx-pin"><span id="wc-pin-val">0.0%</span></div>
+                <div class="cx-gauge-track"><i class="z-good"></i><i class="z-warn"></i><i class="z-bad"></i></div>
+                <div class="cx-gauge-scale">
+                  <span style="left:0">0</span>
+                  <span style="left:25%">1.5%</span>
+                  <span style="left:50%">3%</span>
+                  <span style="left:100%">10%+</span>
+                </div>
+              </div>
+              <p id="wc-note" class="sub is-hidden"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Solute mass -->
+      <div id="cx-card-mass" class="cx-card bg-white rounded-3xl border border-sky-100 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="cx-icon bg-sky-50 border border-sky-100" aria-hidden="true">⚖️</span>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 leading-tight">How much solute is needed?</h3>
+            <p class="text-xs text-slate-500">Work backwards from a target depression to grams of solute</p>
           </div>
         </div>
+
+        <form id="mass-calc-form" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="cx-chips">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Solute</span>
+              <button type="button" class="cx-chip" data-set='{"mass-molar":"342","mass-i":"1"}'>Sucrose (342 g/mol)</button>
+              <button type="button" class="cx-chip" data-set='{"mass-molar":"180.16","mass-i":"1"}'>Glucose (180.16 g/mol)</button>
+              <button type="button" class="cx-chip" data-set='{"mass-molar":"58.44","mass-i":"2"}'>NaCl (58.44 g/mol, i = 2)</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="mass-target" class="cx-label text-slate-700"><span>Target ΔT<sub>f</sub></span><em>°C</em></label>
+                <input id="mass-target" type="number" min="0" step="any" value="0.522" required class="cx-input" />
+              </div>
+              <div>
+                <label for="mass-i" class="cx-label text-slate-700"><span>Factor</span><em>i</em></label>
+                <input id="mass-i" type="number" min="0.0001" step="any" value="1" required class="cx-input" />
+              </div>
+              <div>
+                <label for="mass-kf" class="cx-label text-slate-700"><span>Constant</span><em>K<sub>f</sub></em></label>
+                <input id="mass-kf" type="number" min="0.0001" step="any" value="1.853" required class="cx-input" />
+              </div>
+              <div>
+                <label for="mass-molar" class="cx-label text-slate-700"><span>Molar mass</span><em>g/mol</em></label>
+                <input id="mass-molar" type="number" min="0.0001" step="any" value="342" required class="cx-input" />
+              </div>
+              <div>
+                <label for="mass-solvent" class="cx-label text-slate-700"><span>Water</span><em>kg</em></label>
+                <input id="mass-solvent" type="number" min="0.0001" step="any" value="1" required class="cx-input" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition">Find solute mass</button>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div id="mass-calc-output" class="is-hidden cx-readout h-full"></div>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -992,11 +1079,12 @@
         const grams = moles * molar;
         massOutput.classList.remove('is-hidden');
         massOutput.innerHTML = `
-          <p><strong>Step 1 · Molality:</strong> ${fmtNum(target)} ÷ (${fmtNum(i)} × ${fmtNum(kf)}) = <span class="font-mono font-bold text-sky-700">${fmtNum(molality)} mol/kg</span></p>
-          <p><strong>Step 2 · Moles:</strong> ${fmtNum(molality)} × ${fmtNum(solvent)} kg = <span class="font-mono">${fmtNum(moles)} mol</span></p>
-          <p><strong>Step 3 · Solute mass:</strong> ${fmtNum(moles)} × ${fmtNum(molar)} g/mol</p>
-          <p class="font-mono text-base font-extrabold text-emerald-700 pt-1">${fmtNum(grams)} g of solute required</p>
-        `;
+          <div class="cx-steps">
+            <div class="cx-step"><span class="cx-step-n">1</span><div><span class="t">Target molality</span><code>${fmtNum(target)} ÷ (${fmtNum(i)} × ${fmtNum(kf)}) = <b>${fmtNum(molality)} mol/kg</b></code></div></div>
+            <div class="cx-step"><span class="cx-step-n">2</span><div><span class="t">Moles of solute</span><code>${fmtNum(molality)} × ${fmtNum(solvent)} kg = <b>${fmtNum(moles)} mol</b></code></div></div>
+            <div class="cx-step"><span class="cx-step-n">3</span><div><span class="t">Convert to grams</span><code>${fmtNum(moles)} × ${fmtNum(molar)} g/mol</code></div></div>
+          </div>
+          <div class="cx-total"><span class="lbl">Solute required</span><strong class="big">${fmtNum(grams)} g</strong></div>`;
       });
 
       /* ============================================================
@@ -1865,6 +1953,36 @@
   }, 400);
   cow.style.pointerEvents = 'auto'; cow.style.cursor = 'pointer';
   cow.setAttribute('role', 'button'); cow.setAttribute('tabindex', '0'); cow.setAttribute('aria-label', 'Tap the cow');
+  var mcss = document.createElement('style');
+  mcss.textContent = '.fw{position:absolute;top:.1em;width:.6em;height:.8em;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(186,230,253,.65));border-radius:60% 40% 60% 40%;box-shadow:0 0 10px #bae6fd;animation:fwL .14s ease-in-out infinite alternate}.fw-l{left:-.42em;transform-origin:right center}.fw-r{right:-.42em;transform-origin:left center;animation-name:fwR}.fw.slow{animation-duration:.5s}@keyframes fwL{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}@keyframes fwR{from{transform:scaleX(-1) rotate(-20deg)}to{transform:scaleX(-1) rotate(18deg)}}.cow-crown{position:absolute;left:50%;top:-.42em;transform:translateX(-50%) rotate(-8deg);font-size:.5em}.cow-tag{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);white-space:nowrap;font:800 10px system-ui;color:#713f12;background:linear-gradient(90deg,#fde68a,#facc15);padding:1px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}';
+  document.head.appendChild(mcss);
+  function applyMaster() {
+    if (cow.dataset.master) return; cow.dataset.master = '1';
+    cow.style.filter = 'drop-shadow(0 0 10px #facc15)';
+    cow.insertAdjacentHTML('beforeend', '<span class="cow-crown">👑</span><span class="cow-tag">Master Moo</span>');
+  }
+  function masterFairy() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !cow.animate) { applyMaster(); return; }
+    var r = cow.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, N = 28, kf = [];
+    var f = document.createElement('div');
+    f.style.cssText = 'position:fixed;z-index:10004;left:' + r.left + 'px;top:' + r.top + 'px;font-size:52px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 12px #facc15)';
+    f.innerHTML = '🐮<i class="fw fw-l"></i><i class="fw fw-r"></i><span class="cow-crown">👑</span>';
+    for (var i = 0; i < N; i++) {
+      var u = i / (N - 1), w = Math.sin(Math.PI * u), px = W / 2 + W * 0.38 * Math.sin(2 * Math.PI * 1.5 * u + 0.6), py = H / 2 + H * 0.3 * Math.sin(2 * Math.PI * 2 * u);
+      kf.push({ transform: 'translate(' + (w * (px - r.left)) + 'px,' + (w * (py - r.top)) + 'px) rotate(' + (14 * Math.cos(2 * Math.PI * 1.5 * u + 0.6) * w) + 'deg) scale(' + (1 + 0.5 * w) + ')' });
+    }
+    cow.style.visibility = 'hidden'; document.body.appendChild(f);
+    var trail = setInterval(function () {
+      var b = f.getBoundingClientRect(), sp = document.createElement('span');
+      sp.textContent = ['✨', '⭐', '💫'][Math.floor(Math.random() * 3)];
+      sp.style.cssText = 'position:fixed;z-index:10003;pointer-events:none;font-size:' + (12 + Math.random() * 12) + 'px;left:' + (b.left + b.width / 2) + 'px;top:' + (b.top + b.height * 0.7) + 'px';
+      document.body.appendChild(sp);
+      sp.animate([{ opacity: 1, transform: 'translateY(0) scale(1)' }, { opacity: 0, transform: 'translateY(30px) scale(.3)' }], { duration: 900 }).onfinish = function () { sp.remove(); };
+    }, 70);
+    f.animate(kf, { duration: 6500, easing: 'ease-in-out' }).onfinish = function () {
+      clearInterval(trail); f.remove(); cow.style.visibility = ''; applyMaster(); act('cow-bounce', '👑'); if (window.__play) window.__play('done');
+    };
+  }
   var cowClicks = 0, cowClickTm;
   function moo(e) {
     e.stopPropagation();
@@ -1874,6 +1992,7 @@
     if (cowClicks >= 5) {
       cowClicks = 0;
       act('cow-bounce', '👑');
+      masterFairy();
       speak('🐮 MOO-STERPIECE! You unlocked the secret Master Moo badge! 🎉', 5000);
       if (window.__unlockBadge) window.__unlockBadge('masterMoo');
       if (window.__snow) window.__snow(55, true, ['🐮', '🎉', '✨', '🥛', '❄️'], true);
@@ -2075,6 +2194,135 @@
   tb.style.cssText = 'position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25)';
   tb.addEventListener('click', startTour); document.body.appendChild(tb);
   window.addEventListener('pl-done', function () { var seen = null; try { seen = localStorage.getItem(TK); } catch (e) {} if (!seen) setTimeout(startTour, 1200); });
+})();
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var openBtn0 = $('check-practice-btn'), actions = openBtn0 && openBtn0.parentElement;
+  if (!actions || !$('inputs-mode-a')) return;
+  var css = document.createElement('style');
+  css.textContent =
+    '#calc-pop{position:fixed;inset:0;z-index:10005;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#calc-pop.open{display:flex;animation:cpFade .2s ease}' +
+    '.cp-card{width:min(360px,100%);background:linear-gradient(160deg,rgba(15,23,42,.97),rgba(30,41,59,.95));border:1px solid rgba(125,211,252,.3);border-radius:28px;padding:18px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(56,189,248,.15);font-family:system-ui,sans-serif;animation:cpPop .28s cubic-bezier(.2,1.2,.4,1);outline:none}' +
+    '@media(max-width:560px){#calc-pop{align-items:flex-end;padding:0}.cp-card{width:100%;border-radius:28px 28px 0 0;animation:cpSlide .3s ease;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}' +
+    '@keyframes cpFade{from{opacity:0}}@keyframes cpPop{from{opacity:0;transform:scale(.92)}}@keyframes cpSlide{from{transform:translateY(100%)}}' +
+    '.cp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cp-title{font-weight:800;font-size:14px}' +
+    '.cp-x{background:rgba(255,255,255,.08);border:0;color:#cbd5e1;width:30px;height:30px;border-radius:999px;cursor:pointer;font-size:14px}' +
+    '.cp-fields{display:grid;gap:6px;margin-bottom:10px}' +
+    '.cp-f{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid transparent;cursor:pointer;font:700 12px system-ui;color:#94a3b8}' +
+    '.cp-f.on{border-color:#38bdf8;background:rgba(56,189,248,.12);color:#e0f2fe}.cp-f .v{font:800 18px ui-monospace,Menlo,monospace;color:#f8fafc;min-height:1.2em}' +
+    '.cp-disp{background:#020617;border-radius:16px;padding:12px 14px;text-align:right;border:1px solid rgba(52,211,153,.25)}' +
+    '.cp-work{font:600 11px ui-monospace,monospace;color:#64748b;min-height:2.6em;word-break:break-word}' +
+    '.cp-res{font:800 34px ui-monospace,Menlo,monospace;color:#6ee7b7;text-shadow:0 0 14px rgba(52,211,153,.5)}' +
+    '.cp-chip{display:inline-block;margin-top:4px;font:700 11px system-ui;padding:3px 10px;border-radius:999px;min-height:1em}' +
+    '.cp-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}' +
+    '.cp-k{height:46px;border:0;border-radius:14px;font:800 18px system-ui;color:#f1f5f9;background:rgba(255,255,255,.09);cursor:pointer;transition:transform .08s,background .15s}' +
+    '.cp-k:active{transform:scale(.92);background:rgba(255,255,255,.2)}.cp-k.op{background:rgba(56,189,248,.2);color:#7dd3fc}.cp-k.next{background:#0284c7;color:#fff}.cp-k.z{grid-column:span 2}' +
+    '.cp-use{width:100%;margin-top:10px;height:46px;border:0;border-radius:14px;font:800 14px system-ui;color:#fff;background:linear-gradient(90deg,#10b981,#059669);cursor:pointer}.cp-use:disabled{opacity:.4;cursor:not-allowed}' +
+    '.cp-flash{animation:cpFlash 1.2s ease}@keyframes cpFlash{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}30%{box-shadow:0 0 0 6px rgba(16,185,129,.55)}}';
+  document.head.appendChild(css);
+
+  var vals = { A: { base: '', sample: '' }, B: { i: '1', kf: '1.853', m: '' } }, act = 0, fresh = false, pop = null, lastRes = 0, raf = 0;
+  var DEF = { A: [['base', 'T<sub>base</sub> (°C)'], ['sample', 'T<sub>sample</sub> (°C)']], B: [['i', 'i'], ['kf', 'K<sub>f</sub> (°C·kg/mol)'], ['m', 'm (mol/kg)']] };
+  var mode = function () { return $('inputs-mode-a').classList.contains('is-hidden') ? 'B' : 'A'; };
+  var num = function (v) { var x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? null : x; };
+  function compute() {
+    var v = vals[mode()];
+    if (mode() === 'A') {
+      var b = num(v.base), s = num(v.sample);
+      if (b === null || s === null) return { work: 'Enter T_base and T_sample' };
+      b = -Math.abs(b); s = -Math.abs(s);
+      if (b === 0) return { work: 'T_base cannot be 0' };
+      var p = (b - s) / b * 100, a = Math.abs(s);
+      var chip = p < 0 ? ['Colder than reference: not added water', '#1e3a8a', '#bfdbfe'] : a >= 0.512 && a <= 0.550 ? ['Inside normal range', '#064e3b', '#a7f3d0'] : a < 0.512 ? ['Above normal range: water likely', '#78350f', '#fde68a'] : ['Colder than normal range', '#1e3a8a', '#bfdbfe'];
+      return { work: '((' + b.toFixed(3) + ' − (' + s.toFixed(3) + ')) / ' + b.toFixed(3) + ') × 100', val: p, dec: 1, unit: ' %', chip: chip };
+    }
+    var i = num(v.i), kf = num(v.kf), m = num(v.m);
+    if (i === null || kf === null || m === null) return { work: 'Enter i, K_f and m' };
+    var d = i * kf * m;
+    return { work: i + ' × ' + kf + ' × ' + m, val: d, dec: 3, unit: ' °C', chip: ['T_f = −' + d.toFixed(3) + ' °C', '#1e3a8a', '#bfdbfe'] };
+  }
+  function setAct(i) { act = i; fresh = mode() === 'B' && DEF.B[i][0] !== 'm'; }
+  function render() {
+    var md = mode(), c = compute();
+    pop.querySelector('.cp-title').innerHTML = md === 'A' ? '🧮 % Added Water' : '🧮 ΔT<sub>f</sub> = i · K<sub>f</sub> · m';
+    var fl = pop.querySelector('.cp-fields'); fl.innerHTML = '';
+    DEF[md].forEach(function (d, i) {
+      var el = document.createElement('div'); el.className = 'cp-f' + (i === act ? ' on' : '');
+      el.innerHTML = '<span>' + d[1] + '</span><span class="v">' + (vals[md][d[0]] || '—') + '</span>';
+      el.onclick = function () { setAct(i); render(); }; fl.appendChild(el);
+    });
+    pop.querySelector('.cp-work').textContent = c.work;
+    var chip = pop.querySelector('.cp-chip'), res = pop.querySelector('.cp-res');
+    chip.textContent = c.chip ? c.chip[0] : ''; chip.style.background = c.chip ? c.chip[1] : 'transparent'; chip.style.color = c.chip ? c.chip[2] : '';
+    pop.querySelector('.cp-use').disabled = c.val === undefined;
+    cancelAnimationFrame(raf);
+    if (c.val === undefined) { res.textContent = '—'; lastRes = 0; return; }
+    var from = lastRes, t0 = performance.now();
+    (function tick(now) {
+      var k = Math.min((now - t0) / 250, 1), e = 1 - Math.pow(1 - k, 3);
+      res.textContent = (from + (c.val - from) * e).toFixed(c.dec) + c.unit;
+      if (k < 1) raf = requestAnimationFrame(tick); else lastRes = c.val;
+    })(t0);
+  }
+  function put(el, v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.classList.remove('cp-flash'); void el.offsetWidth; el.classList.add('cp-flash'); }
+  function use() {
+    var c = compute(); if (c.val === undefined) return;
+    if (mode() === 'A') put($('input-water-pct'), c.val.toFixed(1));
+    else { put($('input-dtf'), c.val.toFixed(3)); put($('input-tf'), (-c.val).toFixed(3)); }
+    close();
+  }
+  function key(k) {
+    var md = mode(), nm = DEF[md][act][0], cur = vals[md][nm];
+    if (k === 'C') { vals[md][nm] = ''; fresh = false; }
+    else if (k === '⌫') { vals[md][nm] = cur.slice(0, -1); fresh = false; }
+    else if (k === '±') vals[md][nm] = cur.charAt(0) === '-' ? cur.slice(1) : '-' + cur;
+    else if (k === 'next') { if (act < DEF[md].length - 1) setAct(act + 1); else { use(); return; } }
+    else { if (fresh) { cur = ''; fresh = false; } if (!(k === '.' && cur.indexOf('.') > -1) && cur.replace('-', '').length < 8) vals[md][nm] = cur + k; }
+    render();
+  }
+  function open() {
+    if (!pop) build();
+    setAct(0); pop.classList.add('open'); render(); pop.querySelector('.cp-card').focus();
+  }
+  function close() {
+    if (!pop) return;
+    if (window.__calcAnimClose && pop.classList.contains('open')) window.__calcAnimClose();
+    else pop.classList.remove('open');
+  }
+  function build() {
+    pop = document.createElement('div'); pop.id = 'calc-pop';
+    var keys = ['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '±', '0', '.', 'next'], pad = '';
+    keys.forEach(function (k) {
+      var cls = 'cp-k' + (k === '0' ? ' z' : '') + (/[⌫C±]/.test(k) ? ' op' : '') + (k === 'next' ? ' next' : '');
+      pad += '<button type="button" class="' + cls + '" data-k="' + k + '">' + (k === 'next' ? '▶' : k) + '</button>';
+    });
+    pop.innerHTML = '<div class="cp-card" tabindex="-1" role="dialog" aria-label="Calculator"><div class="cp-head"><span class="cp-title"></span><button type="button" class="cp-x" aria-label="Close">✕</button></div>' +
+      '<div class="cp-fields"></div><div class="cp-disp"><div class="cp-work"></div><div class="cp-res">—</div><span class="cp-chip"></span></div>' +
+      '<div class="cp-pad">' + pad + '</div><button type="button" class="cp-use">Use result as my answer</button></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function (e) {
+      if (e.target === pop || e.target.closest('.cp-x')) { close(); return; }
+      var b = e.target.closest('[data-k]'); if (b) key(b.dataset.k);
+      if (e.target.closest('.cp-use')) use();
+    });
+  }
+  window.addEventListener('keydown', function (e) {
+    if (!pop || !pop.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.stopImmediatePropagation(); var k = e.key;
+    if (k === 'Escape') { close(); return; }
+    var map = /^[0-9]$/.test(k) ? k : (k === '.' || k === ',') ? '.' : k === '-' ? '±' : k === 'Backspace' ? '⌫' : k === 'Delete' ? 'C' : (k === 'Enter' || k === 'Tab') ? 'next' : null;
+    if (map) { e.preventDefault(); key(map); }
+  }, true);
+
+  var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'pr-open';
+  btn.className = 'px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold text-sm shadow-sm transition';
+  btn.textContent = '🧮 Calculator'; btn.addEventListener('click', function () { if (pop && pop.classList.contains('open')) close(); else open(); }); actions.appendChild(btn);
+
+  var pr = $('practice-prompt');
+  if (pr) new MutationObserver(function () { vals.A = { base: '', sample: '' }; vals.B.m = ''; lastRes = 0; if (pop && pop.classList.contains('open')) { setAct(0); render(); } }).observe(pr, { childList: true, characterData: true, subtree: true });
 })();
 </script>
 <button type="button" id="snd-toggle" aria-label="Toggle sound" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10000;width:44px;height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.25)">🔊</button>
@@ -2528,6 +2776,459 @@
     });
   }
 })();
+</script>
+<!-- CRYOMILK_DRAGGABLE_CALC -->
+<style>
+  /* Remove dark/blurred backdrop so the Practice Lab question stays 100% visible */
+  #calc-pop {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+  }
+  #calc-pop .cp-card {
+    pointer-events: auto !important;
+    position: fixed !important;
+    right: 24px;
+    bottom: 24px;
+    margin: 0 !important;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+  }
+  #calc-pop .cp-head {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 4px 2px;
+  }
+  #calc-pop .cp-head:active {
+    cursor: grabbing;
+  }
+  #calc-pop .cp-title::before {
+    content: "⋮⋮ ";
+    opacity: 0.55;
+    letter-spacing: -1px;
+    margin-right: 4px;
+  }
+  @media (max-width: 560px) {
+    #calc-pop .cp-card {
+      right: 8px;
+      left: 8px;
+      bottom: 8px;
+      width: auto !important;
+      border-radius: 24px !important;
+    }
+  }
+</style>
+<script>
+(function () {
+  let dragging = false, card = null, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  document.addEventListener('pointerdown', (e) => {
+    const head = e.target.closest && e.target.closest('#calc-pop .cp-head');
+    if (!head || e.target.closest('.cp-x')) return;
+    card = head.closest('.cp-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    card.style.right = 'auto';
+    card.style.bottom = 'auto';
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    if (head.setPointerCapture) head.setPointerCapture(e.pointerId);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!dragging || !card) return;
+    const maxL = window.innerWidth - card.offsetWidth - 8;
+    const maxT = window.innerHeight - card.offsetHeight - 8;
+    const nextL = Math.max(8, Math.min(maxL, origLeft + (e.clientX - startX)));
+    const nextT = Math.max(8, Math.min(maxT, origTop + (e.clientY - startY)));
+    card.style.left = nextL + 'px';
+    card.style.top = nextT + 'px';
+  });
+
+  function stopDrag() { dragging = false; card = null; }
+  document.addEventListener('pointerup', stopDrag);
+  document.addEventListener('pointercancel', stopDrag);
+})();
+</script>
+<!-- CRYOMILK_RESIZABLE_CALC -->
+<style>
+  #calc-pop .cp-card {
+    min-width: 260px;
+    max-width: min(520px, 94vw);
+    min-height: 360px;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  .cp-resize {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 22px;
+    height: 22px;
+    cursor: nwse-resize;
+    touch-action: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 3px;
+    color: rgba(125, 211, 252, 0.7);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+  }
+  .cp-resize:hover { color: #38BDF8; }
+</style>
+<script>
+(function () {
+  let resizing = false, card = null, startX = 0, startY = 0, startW = 0, startH = 0;
+
+  function ensureHandle() {
+    const c = document.querySelector('#calc-pop .cp-card');
+    if (c && !c.querySelector('.cp-resize')) {
+      const h = document.createElement('div');
+      h.className = 'cp-resize';
+      h.title = 'Drag to resize';
+      h.textContent = '◢';
+      c.appendChild(h);
+    }
+  }
+
+  // Inject handle whenever calculator opens
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'pr-open') setTimeout(ensureHandle, 20);
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest && e.target.closest('.cp-resize');
+    if (!handle) return;
+    e.stopPropagation();
+    card = handle.closest('.cp-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    card.style.right = 'auto';
+    card.style.bottom = 'auto';
+    resizing = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startW = rect.width;
+    startH = rect.height;
+    if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!resizing || !card) return;
+    const maxW = Math.min(520, window.innerWidth - card.getBoundingClientRect().left - 8);
+    const maxH = window.innerHeight - card.getBoundingClientRect().top - 8;
+    const newW = Math.max(260, Math.min(maxW, startW + (e.clientX - startX)));
+    const newH = Math.max(360, Math.min(maxH, startH + (e.clientY - startY)));
+    card.style.width = newW + 'px';
+    card.style.height = newH + 'px';
+  });
+
+  function stopResize() { resizing = false; card = null; }
+  document.addEventListener('pointerup', stopResize);
+  document.addEventListener('pointercancel', stopResize);
+})();
+</script>
+<!-- CRYOMILK_CALC_EMERGE -->
+<style>
+  /* Let JS drive the smooth button-to-card FLIP animation instead of static CSS pop */
+  #calc-pop.open { animation: none !important; }
+  #calc-pop .cp-card { animation: none !important; will-change: transform, opacity; }
+</style>
+<script>
+(function () {
+  let closing = false;
+
+  function getDelta(card) {
+    const btn = document.getElementById('pr-open');
+    if (!btn || !card) return { dx: 0, dy: 40 };
+    const b = btn.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    return {
+      dx: (b.left + b.width / 2) - (c.left + c.width / 2),
+      dy: (b.top + b.height / 2) - (c.top + c.height / 2)
+    };
+  }
+
+  function animateOpen() {
+    const pop = document.getElementById('calc-pop');
+    if (closing || !pop || !pop.classList.contains('open')) return;
+    const card = document.querySelector('#calc-pop .cp-card');
+    if (!card || !card.animate) return;
+    const { dx, dy } = getDelta(card);
+    card.getAnimations().forEach(a => a.cancel());
+    card.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0 },
+      { transform: 'translate(0px, 0px) scale(1)', opacity: 1 }
+    ], {
+      duration: 480,
+      easing: 'cubic-bezier(0.22, 1.12, 0.36, 1)',
+      fill: 'both'
+    });
+  }
+
+  function animateClose(onDone) {
+    const pop = document.getElementById('calc-pop');
+    const card = pop && pop.querySelector('.cp-card');
+    if (!pop || !pop.classList.contains('open') || !card || !card.animate) {
+      if (onDone) onDone();
+      return;
+    }
+    if (closing) return;
+    closing = true;
+    const { dx, dy } = getDelta(card);
+    card.getAnimations().forEach(a => a.cancel());
+    const anim = card.animate([
+      { transform: 'translate(0px, 0px) scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0 }
+    ], {
+      duration: 380,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      fill: 'both'
+    });
+    anim.onfinish = () => {
+      closing = false;
+      pop.classList.remove('open');
+      card.getAnimations().forEach(a => a.cancel());
+      if (onDone) onDone();
+    };
+  }
+
+  // Let the calculator's own close() (Escape, Use result) play the shrink-back animation
+  window.__calcAnimClose = function () { animateClose(); };
+
+  // Trigger emerge animation when clicking the Calculator button
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#pr-open')) {
+      requestAnimationFrame(animateOpen);
+    }
+  });
+
+  // Intercept close button (✕) to play shrink-back animation first
+  document.addEventListener('click', (e) => {
+    const xBtn = e.target && e.target.closest && e.target.closest('#calc-pop .cp-x');
+    if (!xBtn) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    animateClose();
+  }, true);
+
+  // Intercept Escape key to play shrink-back animation first
+  window.addEventListener('keydown', (e) => {
+    const pop = document.getElementById('calc-pop');
+    if (e.key === 'Escape' && pop && pop.classList.contains('open')) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      animateClose();
+    }
+  }, true);
+})();
+</script>
+<!-- CRYOMILK_CALC_TAB -->
+<style>
+  /* Calculator tab */
+  #tab-calculator .cx-card { scroll-margin-top: 7rem; }
+  .cx-jump { display:inline-flex; align-items:center; gap:.45rem; padding:.5rem .9rem; border-radius:999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-weight:700; font-size:.8rem; }
+  .cx-jump:hover { background:rgba(255,255,255,.28); }
+  .cx-icon { flex:none; width:2.6rem; height:2.6rem; border-radius:1rem; display:grid; place-items:center; font-size:1.3rem; }
+
+  .cx-label { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.75rem; font-weight:700; margin-bottom:.35rem; }
+  .cx-label em { font:600 .7rem 'JetBrains Mono',ui-monospace,monospace; font-style:normal; color:#94a3b8; white-space:nowrap; }
+  .cx-input { width:100%; font:700 1rem 'JetBrains Mono',ui-monospace,monospace; padding:.65rem .85rem; border-radius:.9rem; border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; transition:border-color .15s, box-shadow .15s; }
+  .cx-input:focus { outline:none; border-color:#0ea5e9; box-shadow:0 0 0 4px rgba(14,165,233,.18); }
+  .cx-input:invalid { border-color:#fb7185; }
+
+  .cx-formula { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.75rem 1rem; border-radius:1rem; background:#0f172a; color:#7dd3fc; border:1px solid rgba(56,189,248,.25); cursor:pointer; user-select:none; transition:border-color .15s, box-shadow .15s; }
+  .cx-formula:hover, .cx-formula:focus-visible { border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.2); outline:none; }
+  .cx-formula small { color:#94a3b8; font-size:.68rem; font-weight:600; }
+
+  .cx-chips { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+  .cx-chip { padding:.3rem .7rem; border-radius:999px; border:1.5px solid #bae6fd; background:#f0f9ff; color:#0369a1; font-weight:700; font-size:.72rem; transition:background-color .15s, border-color .15s, color .15s; }
+  .cx-chip:hover { background:#e0f2fe; border-color:#7dd3fc; }
+  .cx-chip.on { background:#0284c7; border-color:#0284c7; color:#fff; }
+  body.cold-room .cx-chip { background:rgba(14,116,144,.2); border-color:rgba(56,189,248,.35); color:#7dd3fc; }
+  body.cold-room .cx-chip.on { background:#0284c7; border-color:#0284c7; color:#fff; }
+
+  /* The instrument readout: the one bold element of this tab */
+  .cx-readout { --tone:#6ee7b7; --glow:rgba(52,211,153,.45); position:relative; border-radius:1.25rem; padding:1.05rem 1.2rem; color:#e2e8f0; background:radial-gradient(120% 140% at 0% 0%, rgba(16,185,129,.12), transparent 55%), #020617; border:1px solid rgba(52,211,153,.28); transition:border-color .3s, opacity .2s; }
+  .cx-readout[data-tone="warn"] { --tone:#fcd34d; --glow:rgba(245,158,11,.45); border-color:rgba(245,158,11,.35); background-image:radial-gradient(120% 140% at 0% 0%, rgba(245,158,11,.12), transparent 55%); }
+  .cx-readout[data-tone="bad"]  { --tone:#fda4af; --glow:rgba(244,63,94,.45);  border-color:rgba(244,63,94,.4);  background-image:radial-gradient(120% 140% at 0% 0%, rgba(244,63,94,.14), transparent 55%); }
+  .cx-readout[data-tone="info"] { --tone:#7dd3fc; --glow:rgba(56,189,248,.45); border-color:rgba(56,189,248,.35); background-image:radial-gradient(120% 140% at 0% 0%, rgba(56,189,248,.12), transparent 55%); }
+  .cx-readout.is-stale { opacity:.45; }
+  .cx-readout .lbl { display:block; font-size:.72rem; font-weight:600; color:#94a3b8; }
+  .cx-readout .big { display:block; margin-top:.15rem; font:800 clamp(1.25rem,5vw,1.75rem)/1.1 'JetBrains Mono',ui-monospace,monospace; color:var(--tone); text-shadow:0 0 16px var(--glow); word-break:break-word; }
+  .cx-readout .sub { display:block; margin-top:.25rem; font:600 .68rem 'JetBrains Mono',ui-monospace,monospace; color:#94a3b8; word-break:break-word; }
+  .cx-title { font-weight:800; font-size:.85rem; color:#f1f5f9; }
+  .cx-desc { font-size:.72rem; color:#94a3b8; line-height:1.4; }
+  .cx-led { flex:none; width:.7rem; height:.7rem; border-radius:999px; background:var(--tone); box-shadow:0 0 12px var(--glow); animation:cxPulse 1.8s ease-in-out infinite; }
+  @keyframes cxPulse { 50% { transform:scale(1.35); opacity:.7; } }
+  .cx-tick { animation:cxTick .28s ease; }
+  @keyframes cxTick { from { opacity:.3; transform:translateY(4px); } }
+
+  .cx-gauge { position:relative; padding-top:30px; margin-top:.85rem; }
+  .cx-gauge-track { display:flex; height:10px; border-radius:999px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+  .cx-gauge-track i { display:block; height:100%; }
+  .cx-gauge-track .z-good { width:25%; background:linear-gradient(90deg,#059669,#34d399); }
+  .cx-gauge-track .z-warn { width:25%; background:linear-gradient(90deg,#d97706,#fbbf24); }
+  .cx-gauge-track .z-bad  { width:50%; background:linear-gradient(90deg,#e11d48,#fb7185); }
+  .cx-pin { position:absolute; top:0; left:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; transition:left .55s cubic-bezier(.22,1,.36,1); }
+  .cx-pin span { background:#f8fafc; color:#0f172a; font:800 .68rem 'JetBrains Mono',ui-monospace,monospace; padding:.15rem .5rem; border-radius:.5rem; box-shadow:0 4px 12px rgba(0,0,0,.4); white-space:nowrap; }
+  .cx-pin::after { content:""; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid #f8fafc; }
+  .cx-gauge-scale { position:relative; height:1rem; margin-top:.35rem; font:600 .64rem 'JetBrains Mono',ui-monospace,monospace; color:#64748b; }
+  .cx-gauge-scale span { position:absolute; transform:translateX(-50%); }
+  .cx-gauge-scale span:first-child { transform:none; }
+  .cx-gauge-scale span:last-child { transform:translateX(-100%); }
+
+  .cx-steps { display:grid; gap:.75rem; }
+  .cx-step { display:flex; gap:.65rem; align-items:flex-start; }
+  .cx-step-n { flex:none; width:1.4rem; height:1.4rem; border-radius:999px; display:grid; place-items:center; font:800 .68rem 'JetBrains Mono',ui-monospace,monospace; background:rgba(56,189,248,.18); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }
+  .cx-step .t { display:block; font-size:.75rem; font-weight:700; color:#cbd5e1; }
+  .cx-step code { display:block; margin-top:.1rem; font:600 .7rem 'JetBrains Mono',ui-monospace,monospace; color:#94a3b8; word-break:break-word; }
+  .cx-step code b { color:#e2e8f0; }
+  .cx-total { margin-top:1rem; padding-top:.85rem; border-top:1px dashed rgba(148,163,184,.3); }
+
+  @media (prefers-reduced-motion: reduce) { .cx-pin { transition:none; } .cx-led, .cx-tick { animation:none; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var tab = document.getElementById('tab-calculator'); if (!tab) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fmt = function (n, d) { return (n < 0 ? '\u2212' : '') + Math.abs(n).toFixed(d); };
+
+  /* Jump buttons in the intro */
+  tab.querySelectorAll('[data-jump]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = $(b.dataset.jump); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  /* Brief fade-in on the readouts whenever a result changes */
+  function watch(el, target) {
+    if (!el || reduce) return;
+    new MutationObserver(function () {
+      var t = target ? el.querySelector(target) : el; if (!t) return;
+      t.classList.remove('cx-tick'); void t.offsetWidth; t.classList.add('cx-tick');
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  }
+  watch($('fpd-delta-out')); watch($('fpd-final-out')); watch($('mass-calc-output'), '.big');
+
+  /* Live results for the freezing point and solute mass forms (they keep their own submit handlers) */
+  function submitForm(f) {
+    if (!f.checkValidity()) return;
+    if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }
+  function schedule(f, ms) { clearTimeout(f._cxT); f._cxT = setTimeout(function () { submitForm(f); }, ms == null ? 250 : ms); }
+  ['fpd-calc-form', 'mass-calc-form'].forEach(function (id) {
+    var f = $(id); if (!f) return;
+    f.addEventListener('input', function () { schedule(f); });
+    f.addEventListener('reset', function () { schedule(f, 60); });
+    schedule(f, 0);
+  });
+
+  /* Preset chips that fill several fields at once */
+  function syncChips() {
+    tab.querySelectorAll('.cx-chip[data-set]').forEach(function (c) {
+      var m; try { m = JSON.parse(c.dataset.set); } catch (e) { return; }
+      c.classList.toggle('on', Object.keys(m).every(function (k) { var el = $(k); return el && Number(el.value) === Number(m[k]); }));
+    });
+  }
+  tab.querySelectorAll('.cx-chip[data-set]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var m; try { m = JSON.parse(c.dataset.set); } catch (e) { return; }
+      Object.keys(m).forEach(function (k) { var el = $(k); if (el) el.value = m[k]; });
+      var f = c.closest('form'); if (f) schedule(f, 0);
+      syncChips();
+    });
+  });
+  tab.addEventListener('input', syncChips);
+  syncChips();
+
+  /* Percentage of added water */
+  var wf = $('water-calc-form'); if (!wf) return;
+  var baseEl = $('wc-base'), sampEl = $('wc-sample'), errEl = $('wc-error'), res = $('wc-result');
+  var titleEl = $('wc-title'), descEl = $('wc-desc'), pctEl = $('wc-pct'), s1 = $('wc-step1'), s2 = $('wc-step2');
+  var pin = $('wc-pin'), pinVal = $('wc-pin-val'), note = $('wc-note');
+  var shown = 0, raf = 0;
+
+  function pinPos(p) {
+    if (p <= 0) return 0;
+    if (p < 1.5) return p / 1.5 * 25;
+    if (p < 3) return 25 + (p - 1.5) / 1.5 * 25;
+    return 50 + Math.min(p - 3, 7) / 7 * 50;
+  }
+  function tween(to) {
+    cancelAnimationFrame(raf);
+    if (reduce) { shown = to; pctEl.textContent = fmt(to, 1) + ' %'; return; }
+    var from = shown, t0 = performance.now();
+    (function tick(now) {
+      var k = Math.min((now - t0) / 350, 1), e = 1 - Math.pow(1 - k, 3);
+      shown = from + (to - from) * e;
+      pctEl.textContent = fmt(shown, 1) + ' %';
+      if (k < 1) raf = requestAnimationFrame(tick); else shown = to;
+    })(t0);
+  }
+  function syncWater() {
+    var b = Number(baseEl.value);
+    wf.querySelectorAll('[data-base]').forEach(function (c) { c.classList.toggle('on', baseEl.value !== '' && Number(c.dataset.base) === b); });
+    wf.querySelectorAll('[data-pct]').forEach(function (c) {
+      var v = (-Math.abs(isFinite(b) && b !== 0 ? b : -0.522) * (1 - Number(c.dataset.pct) / 100)).toFixed(3);
+      c.classList.toggle('on', sampEl.value !== '' && Number(sampEl.value) === Number(v));
+    });
+  }
+  function run() {
+    var bs = baseEl.value.trim(), ss = sampEl.value.trim(), rawB = Number(bs), rawS = Number(ss);
+    if (bs === '' || ss === '' || !isFinite(rawB) || !isFinite(rawS) || rawB === 0) {
+      errEl.textContent = (bs !== '' && rawB === 0) ? 'T_base cannot be 0. Use the freezing point of pure milk, such as \u22120.522.' : 'Enter both temperatures to see the result.';
+      errEl.classList.remove('is-hidden'); res.classList.add('is-stale'); syncWater(); return;
+    }
+    errEl.classList.add('is-hidden'); res.classList.remove('is-stale');
+    // Milk freezes below 0 \u00b0C, so a positive entry is treated as its negative value
+    var b = -Math.abs(rawB), s = -Math.abs(rawS);
+    var diff = Math.round((b - s) * 1e6) / 1e6, pct = diff / b * 100;
+    var p = Math.abs(pct) < 0.05 ? 0 : pct;
+
+    var tone, title, desc;
+    if (p < 0)      { tone = 'info'; title = 'Colder than the reference'; desc = 'No added water. The sample freezes below the pure milk baseline, so the result is negative.'; }
+    else if (p < 1.5) { tone = 'good'; title = 'Pure milk. Passes QC'; desc = 'The freezing point is within the normal range for cow milk.'; }
+    else if (p < 3)   { tone = 'warn'; title = 'Borderline. Retest recommended'; desc = 'Slight rise detected. Check for rinse water carryover in the milking lines.'; }
+    else              { tone = 'bad';  title = 'Adulterated. Added water detected'; desc = 'Above the 3% QC threshold used in this app. Reject the batch.'; }
+
+    res.dataset.tone = tone; titleEl.textContent = title; descEl.textContent = desc;
+    s1.textContent = '(' + fmt(b, 3) + ' \u2212 (' + fmt(s, 3) + ')) = ' + fmt(diff, 3);
+    s2.textContent = fmt(diff, 3) + ' \u00f7 ' + fmt(b, 3) + ' \u00d7 100';
+    pin.style.left = pinPos(p) + '%'; pinVal.textContent = fmt(p, 1) + '%';
+    tween(p);
+    if (rawB > 0 || rawS > 0) { note.textContent = 'Positive values were treated as negative, since milk freezes below 0 \u00b0C.'; note.classList.remove('is-hidden'); }
+    else note.classList.add('is-hidden');
+    syncWater();
+  }
+
+  baseEl.addEventListener('input', run);
+  sampEl.addEventListener('input', run);
+  wf.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  wf.addEventListener('reset', function () { setTimeout(run, 30); });
+  wf.querySelectorAll('[data-base]').forEach(function (c) {
+    c.addEventListener('click', function () { baseEl.value = c.dataset.base; run(); });
+  });
+  wf.querySelectorAll('[data-pct]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var b = Number(baseEl.value); if (!isFinite(b) || b === 0) { b = -0.522; baseEl.value = '-0.522'; }
+      sampEl.value = (-Math.abs(b) * (1 - Number(c.dataset.pct) / 100)).toFixed(3);
+      run();
+    });
+  });
+  run();
+});
 </script>
 </body>
 </html>
