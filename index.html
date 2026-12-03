@@ -980,7 +980,7 @@
         document.getElementById('thermo-bottom-label').textContent = `${tBase.toFixed(3)} °C`;
 
         const ratioToZero = 1 - (tSample / tBase);
-        const thermoPct = Math.min(100, Math.max(10, 10 + ratioToZero * 90));
+        const thermoPct = 10 + (addedWaterPct / parseFloat(waterSlider.max)) * 90;
         document.getElementById('thermo-fill').style.height = `${thermoPct}%`;
 
         const waterLayerH = addedWaterPct * 1.6;
@@ -1932,7 +1932,7 @@
   /* ---------- Cow mascot (Gesture Quiz tab) ---------- */
   var cw = document.createElement('div');
   cw.style.cssText = 'position:fixed;left:16px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:9400;display:none;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(380px,80vw)';
-  cw.innerHTML = '<div id="cow" style="font-size:52px;line-height:1;position:relative">🐮<span id="cow-fx" style="position:absolute;right:-8px;top:-6px;font-size:20px"></span><span id="cow-info" title="Tap me for instructions" style="position:absolute;left:-8px;top:-4px;font-size:16px;animation:cowInfo 2s ease-in-out infinite">ℹ️</span></div>' +
+  cw.innerHTML = '<div id="cow" style="font-size:52px;line-height:1;position:relative">🐮<span id="cow-fx" style="position:absolute;right:-8px;top:-6px;font-size:20px"></span></div>' +
     '<div id="cow-say" style="background:#fff;border:2px solid #bae6fd;border-radius:14px 14px 14px 4px;padding:8px 12px;font:600 13px/1.45 system-ui;max-height:45vh;overflow:auto;color:#0f172a;box-shadow:0 6px 18px rgba(2,132,199,.2);opacity:0;transition:opacity .25s"></div>';
   document.body.appendChild(cw);
   var cow = cw.querySelector('#cow'), fx = cw.querySelector('#cow-fx'), say = cw.querySelector('#cow-say'), tm, lastExplain = '', busyUntil = 0;
@@ -1961,8 +1961,6 @@
     var ap = document.querySelector('.tab-panel.active'), name = ap ? ap.id.replace('tab-', '') : '';
     var on = !!name && !document.getElementById('preloader');
     cw.style.display = on ? 'flex' : 'none';
-    var inf = document.getElementById('cow-info'), qa = document.getElementById('quiz-active-view');
-    if (inf) inf.style.display = (name === 'quiz' && qa && !qa.classList.contains('is-hidden')) ? 'none' : '';
     if (on && name !== curTab) {
       curTab = name;
       if (!document.getElementById('tour-t')) showTip();
@@ -2014,7 +2012,7 @@
       speak('🐮 MOO-STERPIECE! You unlocked the secret Master Moo badge! 🎉', 5000);
       if (window.__unlockBadge) window.__unlockBadge('masterMoo');
       if (window.__snow) window.__snow(55, true, ['🐮', '🎉', '✨', '🥛', '❄️'], true);
-      if (window.__play) window.__play('moo', 1.35);
+      if (window.__play) { window.__play('moo', 1.35); window.__play('masterMoo'); }
       return;
     }
     act('cow-bounce', '🎵');
@@ -2396,6 +2394,7 @@
     click: function (t) { tone(700, t, 0.06, 'square', 0.05, 420); },
     pop: function (t) { tone(420, t, 0.12, 'sine', 0.16, 1100); },
     clink: function (t) { tone(1320, t, 0.25, 'triangle', 0.1); tone(1980, t + 0.03, 0.2, 'sine', 0.05); },
+    tick: function (t, p) { var f = 900 + (p || 0) * 850; tone(f, t, 0.045, 'triangle', 0.14, f * 1.12); tone(f * 1.5, t, 0.03, 'sine', 0.06); },
     good: function (t) { var up = Math.min(window.__streak || 0, 6) * 2; [72, 76, 79, 84].forEach(function (m, i) { tone(hz(m + up), t + i * 0.07, 0.25, 'triangle', 0.12); }); },
     bad: function (t) { tone(220, t, 0.28, 'sawtooth', 0.08, 110); tone(165, t + 0.12, 0.3, 'sawtooth', 0.07, 82); },
     win: function (t) { [72, 74, 76, 79, 81, 84, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.09, 0.3, 'triangle', 0.12); }); },
@@ -2438,7 +2437,22 @@
     },
     gold: function (t) { tone(hz(83), t, 0.09, 'square', 0.07); tone(hz(88), t + 0.09, 0.5, 'square', 0.07); tone(hz(100), t + 0.25, 0.3, 'sine', 0.05); },
     salute: function (t) { [60, 60, 60, 67].forEach(function (m, i) { tone(hz(m), t + [0, 0.13, 0.26, 0.42][i], i === 3 ? 0.5 : 0.1, 'sawtooth', 0.05); }); tone(hz(72), t + 0.42, 0.5, 'triangle', 0.05); },
-    done: function (t) { [76, 79, 83, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.1, 0.5, 'sine', 0.1); }); }
+    done: function (t) { [76, 79, 83, 88].forEach(function (m, i) { tone(hz(m), t + i * 0.1, 0.5, 'sine', 0.1); }); },
+    masterMoo: function (t) {
+      // Royal fanfare (C5 -> E5 -> G5 -> C6)
+      [[72, 0.00, 0.22], [76, 0.14, 0.22], [79, 0.28, 0.22], [84, 0.42, 0.90]].forEach(function (n) {
+        tone(hz(n[0]), t + n[1], n[2], 'triangle', 0.13);
+        tone(hz(n[0] - 12), t + n[1], n[2], 'sine', 0.09);
+      });
+      // Warm major chord bloom
+      [60, 64, 67, 72].forEach(function (m) {
+        tone(hz(m), t + 0.42, 1.1, 'triangle', 0.06);
+      });
+      // Magical fairy-dust shimmer glissando
+      [72, 74, 76, 79, 81, 84, 86, 88, 91, 96].forEach(function (m, i) {
+        tone(hz(m), t + 0.55 + i * 0.075, 0.45, 'sine', 0.085);
+      });
+    }
   };
   function play(n, arg) { if (muted) return; unlock(); if (ctx && sfx[n]) sfx[n](ctx.currentTime, arg); }
   window.__play = play;
@@ -3254,5 +3268,780 @@ document.addEventListener('DOMContentLoaded', function () {
   run();
 });
 </script>
+<!-- CRYOMILK_DYNAMIC_PACK -->
+<style>
+  /* 1. Animated Liquid Milk Wave on Hero Banners */
+  .dyn-hero { position: relative; overflow: hidden; }
+
+  /* 2. Scroll-Reveal Card Choreography */
+  .dyn-reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .dyn-reveal.is-in { opacity: 1; transform: translateY(0); }
+
+  /* 3. Subtle 3D Tilt on Interactive Cards */
+  .dyn-tilt { transform-style: preserve-3d; transition: transform 0.18s ease-out, box-shadow 0.2s ease; will-change: transform; }
+
+  /* 4. Molecule Particle Canvas Box */
+  #mol-box {
+    margin-top: 14px; border-radius: 16px; padding: 10px 12px;
+    background: #0B1120; border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #CBD5E1; font: 600 11px/1.3 Inter, system-ui, sans-serif;
+  }
+  #mol-canvas { width: 100%; height: 92px; display: block; border-radius: 10px; background: radial-gradient(circle at 50% 50%, #0F172A, #020617); }
+
+  /* 5. Floating Live Reaction Popups */
+  .dyn-float {
+    position: fixed; z-index: 10006; pointer-events: none;
+    font: 800 14px/1 Inter, system-ui, sans-serif;
+    color: #0284C7; text-shadow: 0 2px 10px rgba(255,255,255,0.9);
+    transform: translate(-50%, 0);
+    animation: dynFloatUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    white-space: nowrap;
+  }
+  body.cold-room .dyn-float { color: #7DD3FC; text-shadow: 0 2px 12px rgba(2, 6, 23, 0.9); }
+  @keyframes dynFloatUp {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+    100% { opacity: 0; transform: translate(-50%, -46px) scale(0.95); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dyn-float { animation: none !important; }
+    .dyn-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+<script>
+(function () {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Hero milk wave now lives in CRYOMILK_MILK_WAVE below (reacts to slider + Cold Room) */
+
+  /* 2. Scroll-Reveal Card Choreography */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const cards = document.querySelectorAll('main section.tab-panel > div, main section.tab-panel > section');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en, idx) => {
+        if (en.isIntersecting) {
+          en.target.style.transitionDelay = (idx * 60) + 'ms';
+          en.target.classList.add('is-in');
+          setTimeout(() => { en.target.style.transitionDelay = ''; }, 900);
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    cards.forEach(c => { c.classList.add('dyn-reveal'); io.observe(c); });
+    // Ensure newly revealed tab panels trigger smoothly
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-tab]')) {
+        setTimeout(() => {
+          document.querySelectorAll('.tab-panel.active .dyn-reveal:not(.is-in)').forEach(el => el.classList.add('is-in'));
+        }, 60);
+      }
+    });
+  }
+
+  /* 3. Subtle 3D Tilt on Group Member & Quiz Set Cards */
+  if (!reduced) {
+    function bindTilt(containerSel, itemSel) {
+      const box = document.querySelector(containerSel);
+      if (!box) return;
+      box.addEventListener('mousemove', (e) => {
+        const card = e.target.closest(itemSel);
+        if (!card) return;
+        card.classList.add('dyn-tilt');
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(600px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-2px)`;
+      });
+      box.addEventListener('mouseleave', () => {
+        box.querySelectorAll(itemSel).forEach(c => { c.style.transform = ''; });
+      }, true);
+    }
+    setTimeout(() => {
+      bindTilt('#team-grid', '#team-grid > div');
+      bindTilt('#quiz-set-grid', '#quiz-set-grid > button');
+    }, 300);
+  }
+
+  /* 4. Live Molecule / Solute Particle Box (Tab 1 Simulator) */
+  const statusBox = document.getElementById('sim-status-box');
+  if (statusBox && !document.getElementById('mol-box')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'mol-box';
+    wrap.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<span>🫧 Live Solute Particle View</span>' +
+        '<span style="font-size:10px;color:#94A3B8"><span style="color:#38BDF8">●</span> Water &nbsp;<span style="color:#FBBF24">●</span> Lactose/Salts</span>' +
+      '</div><canvas id="mol-canvas"></canvas>';
+    statusBox.insertAdjacentElement('afterend', wrap);
+
+    const canvas = document.getElementById('mol-canvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('water-slider');
+    let frozenFactor = 1.0;
+
+    window.addEventListener('cryo-freeze-start', () => { frozenFactor = 0.25; });
+    window.addEventListener('cryo-freeze-nuc', () => { frozenFactor = 0.04; });
+    window.addEventListener('cryo-freeze-done', () => { frozenFactor = 0.06; });
+    if (slider) slider.addEventListener('input', () => { frozenFactor = 1.0; });
+    const baselineSel = document.getElementById('sim-baseline');
+    if (baselineSel) baselineSel.addEventListener('change', () => { frozenFactor = 1.0; });
+
+    const pts = [];
+    for (let i = 0; i < 42; i++) {
+      pts.push({
+        x: Math.random() * 300, y: Math.random() * 90,
+        vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
+        solute: i < 14
+      });
+    }
+
+    function drawMols() {
+      const tab1 = document.getElementById('tab-notes');
+      if (tab1 && tab1.classList.contains('active') && !document.hidden) {
+        const w = canvas.clientWidth || 300, h = canvas.clientHeight || 92;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+        const waterPct = slider ? parseFloat(slider.value) || 0 : 0;
+        const visibleSolutes = Math.max(4, Math.round(14 * (1 - waterPct / 40)));
+
+        pts.forEach((p, idx) => {
+          if (p.solute && idx >= visibleSolutes) return;
+          if (!reduced) {
+            p.x += p.vx * frozenFactor;
+            p.y += p.vy * frozenFactor;
+            if (p.x < 4 || p.x > w - 4) p.vx *= -1;
+            if (p.y < 4 || p.y > h - 4) p.vy *= -1;
+            p.x = Math.max(4, Math.min(w - 4, p.x));
+            p.y = Math.max(4, Math.min(h - 4, p.y));
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.solute ? 3.8 : 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = p.solute ? '#FBBF24' : '#38BDF8';
+          ctx.fill();
+        });
+      }
+      requestAnimationFrame(drawMols);
+    }
+    requestAnimationFrame(drawMols);
+  }
+
+  /* 5. Floating Live Reaction Popups */
+  function popFloat(text, x, y) {
+    if (reduced) return;
+    const el = document.createElement('span');
+    el.className = 'dyn-float';
+    el.textContent = text;
+    el.style.left = (x || window.innerWidth / 2) + 'px';
+    el.style.top = (y || window.innerHeight * 0.4) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+  let lastClick = { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+  document.addEventListener('pointerdown', (e) => { lastClick = { x: e.clientX, y: e.clientY }; }, true);
+  window.addEventListener('quiz-answer', (e) => {
+    if (e.detail) popFloat((window.__streak || 0) >= 3 ? `🔥 +1 STREAK!` : '✨ +1 CORRECT!', lastClick.x, lastClick.y - 12);
+  });
+  window.addEventListener('cryo-freeze-nuc', () => {
+    const fb = document.getElementById('freeze-btn');
+    const r = fb ? fb.getBoundingClientRect() : null;
+    popFloat('❄️ CRYSTALLISED!', r ? r.left + r.width / 2 : lastClick.x, r ? r.top : lastClick.y);
+  });
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest && e.target.closest('.cx-chip');
+    if (chip) popFloat('⚡ PRESET!', e.clientX, e.clientY - 10);
+  });
+
+  /* 6. Idle Cow Personality & Random Dairy Trivia (after 25s idle) */
+  const TRIVIA = [
+    '💤 *yawn*… Did you know? Milk is iso-osmotic with cow blood!',
+    '🐮 Fun fact: Skimming fat does NOT change milk’s freezing point!',
+    '❄️ Lactose + minerals cause almost all of milk’s freezing point depression.',
+    '🧪 Pure cow’s milk normally freezes between −0.512 °C and −0.550 °C.',
+    '💧 Even 3% added water is enough to fail dairy plant QC!'
+  ];
+  let idleTm;
+  function resetIdle() {
+    clearTimeout(idleTm);
+    idleTm = setTimeout(() => {
+      const qa = document.getElementById('quiz-active-view');
+      if (qa && !qa.classList.contains('is-hidden')) { resetIdle(); return; }
+      if (document.hidden || document.getElementById('preloader') || document.getElementById('tour-t')) return;
+      if (window.__cow && window.__cow.speak) {
+        window.__cow.act('cow-bounce', '💤');
+        window.__cow.speak(TRIVIA[Math.floor(Math.random() * TRIVIA.length)], 6500, true);
+      }
+      resetIdle();
+    }, 15000);
+  }
+  ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true }));
+  resetIdle();
+})();
+</script>
+<!-- CRYOMILK_THERMO_DRAG -->
+<style>
+  .thermo-draggable {
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .thermo-draggable:hover, .thermo-draggable.is-dragging {
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+  }
+</style>
+<script>
+(function () {
+  const fill = document.getElementById('thermo-fill');
+  const slider = document.getElementById('water-slider');
+  const tube = fill ? fill.parentElement : null;
+  if (!tube || !slider) return;
+
+  tube.classList.add('thermo-draggable');
+  tube.setAttribute('title', 'Drag up/down to adjust % Added Water');
+
+  // Add a subtle hint label under the bottom temperature
+  const bottomLabel = document.getElementById('thermo-bottom-label');
+  if (bottomLabel && !document.getElementById('thermo-drag-hint')) {
+    const hint = document.createElement('span');
+    hint.id = 'thermo-drag-hint';
+    hint.className = 'text-[10px] font-semibold text-sky-400/80 mt-1';
+    hint.textContent = '⇅ Drag tube';
+    bottomLabel.insertAdjacentElement('afterend', hint);
+  }
+
+  let dragging = false;
+
+  function applyFromClientY(clientY) {
+    const rect = tube.getBoundingClientRect();
+    // Bottom of tube = 0% water (coldest), Top of tube = 30% water (closest to 0 °C)
+    const ratio = Math.max(0, Math.min(1, (rect.bottom - clientY) / rect.height));
+    const min = parseFloat(slider.min) || 0;
+    const max = parseFloat(slider.max) || 30;
+    const step = parseFloat(slider.step) || 0.5;
+    const raw = min + ratio * (max - min);
+    const snapped = Math.round(raw / step) * step;
+    const nextVal = Math.max(min, Math.min(max, snapped));
+
+    if (parseFloat(slider.value) !== nextVal) {
+      slider.value = nextVal.toFixed(1);
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  tube.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    tube.classList.add('is-dragging');
+    if (tube.setPointerCapture) tube.setPointerCapture(e.pointerId);
+    applyFromClientY(e.clientY);
+  });
+
+  tube.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    applyFromClientY(e.clientY);
+  });
+
+  function stopDrag() {
+    dragging = false;
+    tube.classList.remove('is-dragging');
+  }
+  tube.addEventListener('pointerup', stopDrag);
+  tube.addEventListener('pointercancel', stopDrag);
+})();
+</script>
+<!-- CRYOMILK_MILK_WAVE -->
+<style>
+  .mw-host { position: relative; overflow: hidden; padding-bottom: 4.25rem !important; }
+  .mw-host > *:not(.mw-wrap) { position: relative; z-index: 1; }
+  .mw-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; pointer-events: none; z-index: 0; }
+  .mw-layer { position: absolute; left: 0; bottom: 0; height: 100%; transform-origin: 50% 100%; will-change: transform; }
+  .mw-layer svg { display: block; width: 100%; height: 100%; }
+  .mw-layer .mw-milk, .mw-layer .mw-ice { transition: opacity 0.9s ease; }
+  .mw-layer .mw-ice { opacity: 0; }
+  body.cold-room .mw-layer .mw-milk { opacity: 0; }
+  body.cold-room .mw-layer .mw-ice { opacity: 1; }
+  @media (max-width: 640px) { .mw-wrap { height: 44px; } .mw-host { padding-bottom: 3.5rem !important; } }
+</style>
+<script>
+(function () {
+  const hosts = [document.querySelector('#tab-notes > div'), document.querySelector('#tab-calculator > div')].filter(Boolean);
+  if (!hosts.length) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const REPEATS = 8;                       // periods drawn per layer (covers very wide screens)
+  const LAYERS = [                         // period (px), base speed (px/s), amplitude, fill opacity
+    { P: 900, v: 10, a: 16, o: 0.35, ph: 0.0 },
+    { P: 640, v: 18, a: 13, o: 0.55, ph: 0.4 },
+    { P: 480, v: 28, a: 10, o: 0.95, ph: 0.8 }
+  ];
+  const H = 80;
+  let uid = 0;
+
+  function smoothEdge(P, A, ph) {          // seamless sine-like edge using Q/T curves
+    const half = P / 2, mid = H - 34;
+    let d = 'M' + (-ph * P) + ',' + mid + ' Q' + (-ph * P + P / 4) + ',' + (mid - A * 2) + ' ' + (-ph * P + half) + ',' + mid;
+    for (let i = 0; i < REPEATS * 2 + 2; i++) d += ' T' + (-ph * P + half * (i + 2)) + ',' + mid;
+    return d;
+  }
+  function iceEdge(P, A, ph) {             // seamless faceted, crystalline edge
+    const mid = H - 34, off = -ph * P;
+    const pts = [[0, 0.1], [0.17, -0.95], [0.31, -0.25], [0.5, -1], [0.66, -0.15], [0.83, -0.7]];
+    let d = '';
+    for (let r = 0; r < REPEATS + 1; r++) {
+      pts.forEach(function (p, i) { d += (r === 0 && i === 0 ? 'M' : 'L') + (off + r * P + p[0] * P) + ',' + (mid + p[1] * A * 1.1) + ' '; });
+    }
+    d += 'L' + (off + (REPEATS + 1) * P) + ',' + (mid + pts[0][1] * A * 1.1);
+    return d;
+  }
+  function el(name, attrs, parent) {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  const waves = [];
+  hosts.forEach(function (host) {
+    host.classList.add('mw-host');
+    const wrap = document.createElement('div'); wrap.className = 'mw-wrap'; wrap.setAttribute('aria-hidden', 'true');
+    const layers = LAYERS.map(function (L, i) {
+      const w = L.P * (REPEATS + 1), id = 'mw' + (uid++);
+      const box = document.createElement('div'); box.className = 'mw-layer'; box.style.width = w + 'px';
+      const svg = el('svg', { viewBox: '0 0 ' + w + ' ' + H, preserveAspectRatio: 'none' }, box);
+      const defs = el('defs', {}, svg);
+      const g = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el('stop', { offset: '0%', 'stop-color': '#ffffff' }, g);
+      el('stop', { offset: '100%', 'stop-color': '#bae6fd' }, g);
+      const milk = el('g', { 'class': 'mw-milk' }, svg);
+      el('path', { d: smoothEdge(L.P, L.a, L.ph) + ' V' + H + ' H' + (-L.ph * L.P) + ' Z', fill: '#ffffff', 'fill-opacity': L.o }, milk);
+      const ice = el('g', { 'class': 'mw-ice' }, svg);
+      const ed = iceEdge(L.P, L.a, L.ph);
+      el('path', { d: ed + ' V' + H + ' H' + (-L.ph * L.P) + ' Z', fill: 'url(#' + id + ')', 'fill-opacity': Math.min(1, L.o + 0.05) }, ice);
+      el('path', { d: ed, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.6, 'stroke-opacity': 0.85, 'stroke-linejoin': 'round' }, ice);
+      wrap.appendChild(box);
+      return { box: box, L: L, x: 0 };
+    });
+    host.appendChild(wrap);
+    waves.push({ host: host, layers: layers });
+  });
+
+  let boost = 0, last = performance.now(), t = 0;
+  function kick(v) { boost = Math.max(boost, v); }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'water-slider') kick(1); });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sim-baseline') kick(0.7); });
+  new MutationObserver(function () { kick(1.4); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // dragging the thermometer also moves the slider; keep the wave lively while a pointer is down on it
+  document.addEventListener('pointermove', function (e) {
+    if (e.buttons && e.target && e.target.closest && e.target.closest('#thermo-tube, #water-slider')) kick(1);
+  }, { passive: true });
+
+  function paint() {
+    waves.forEach(function (w) {
+      w.layers.forEach(function (l, i) {
+        const s = 1 + 0.06 * Math.sin(t * 0.9 + i * 1.7) + 0.32 * Math.min(1.4, boost);
+        l.box.style.transform = 'translate3d(' + (-l.x) + 'px,0,0) scaleY(' + s.toFixed(3) + ')';
+      });
+    });
+  }
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    boost *= Math.exp(-dt / 0.9);                    // ripple settles back down smoothly
+    if (boost < 0.001) boost = 0;
+    const cold = document.body.classList.contains('cold-room') ? 1.25 : 1;
+    const mult = (1 + 6 * Math.min(1.4, boost)) * cold;
+    if (!document.hidden) {
+      waves.forEach(function (w) {
+        if (w.host.offsetParent === null) return;    // tab not visible
+        w.layers.forEach(function (l) { l.x = (l.x + l.L.v * mult * dt) % l.L.P; });
+      });
+      paint();
+    }
+    requestAnimationFrame(frame);
+  }
+  paint();
+  if (!reduced) requestAnimationFrame(frame);
+})();
+</script>
+<!-- CRYOMILK_FROST_TRAIL -->
+<style>
+  #cryo-frost-trail {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2147483640;
+  }
+</style>
+<script>
+(function () {
+  if (document.getElementById('cryo-frost-trail')) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'cryo-frost-trail';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  const particles = [];
+  const MAX_PARTICLES = 140;
+  let lastX = -999, lastY = -999, rafId = 0;
+
+  function getWaterPct() {
+    const sl = document.getElementById('water-slider');
+    return sl ? (parseFloat(sl.value) || 0) : 0;
+  }
+
+  function spawn(x, y, vxBase, vyBase) {
+    if (particles.length >= MAX_PARTICLES) particles.shift();
+    const cold = document.body.classList.contains('cold-room');
+    const waterPct = getWaterPct();
+    // 0% water -> crisp snowflakes; higher % water -> dripping water droplets
+    const dropletChance = Math.min(0.95, Math.max(0, (waterPct - 2) / 16));
+    const kind = Math.random() < dropletChance
+      ? 'drop'
+      : (Math.random() < 0.6 ? 'flake' : 'mist');
+
+    particles.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: vxBase * 0.08 + (Math.random() - 0.5) * (kind === 'drop' ? 0.45 : 0.9),
+      vy: vxBase * 0 + vyBase * 0.08 + (kind === 'drop' ? 1.1 + Math.random() * 1.1 : 0.35 + Math.random() * 0.8),
+      size: kind === 'flake' ? 6 + Math.random() * 7 : kind === 'drop' ? 4 + Math.random() * 3.5 : 3 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.06,
+      life: 1,
+      decay: kind === 'drop' ? 0.015 + Math.random() * 0.01 : 0.012 + Math.random() * 0.01,
+      kind,
+      color: kind === 'drop'
+        ? (cold ? '#38BDF8' : '#0284C7')
+        : (cold
+          ? (Math.random() < 0.5 ? '#7DD3FC' : '#E0F2FE')
+          : (Math.random() < 0.5 ? '#0284C7' : '#0EA5E9'))
+    });
+  }
+
+  function drawSnowflake(x, y, r, rot, color, alpha, cold) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = cold ? '#38BDF8' : '#7DD3FC';
+    ctx.shadowBlur = cold ? 10 : 6;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const cos = Math.cos(a), sin = Math.sin(a);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(cos * r, sin * r);
+      const bx = cos * r * 0.6, by = sin * r * 0.6;
+      const br = r * 0.32;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a + 0.65) * br, by + Math.sin(a + 0.65) * br);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a - 0.65) * br, by + Math.sin(a - 0.65) * br);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDroplet(x, y, r, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.45);
+    ctx.bezierCurveTo(r * 0.95, -r * 0.2, r * 0.95, r * 0.95, 0, r * 0.95);
+    ctx.bezierCurveTo(-r * 0.95, r * 0.95, -r * 0.95, -r * 0.2, 0, -r * 1.45);
+    ctx.fill();
+    // Specular highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.25, r * 0.15, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    const cold = document.body.classList.contains('cold-room');
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      if (p.kind === 'drop') p.vy += 0.08;
+      p.rot += p.vRot;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      const alpha = Math.min(1, p.life * 1.15);
+      if (p.kind === 'flake') {
+        drawSnowflake(p.x, p.y, p.size * (0.55 + 0.45 * p.life), p.rot, p.color, alpha, cold);
+      } else if (p.kind === 'drop') {
+        drawDroplet(p.x, p.y, p.size * (0.6 + 0.4 * p.life), p.color, alpha);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = '#38BDF8';
+        ctx.shadowBlur = cold ? 12 : 6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (particles.length > 0 && !document.hidden) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function handleMove(x, y) {
+    const dx = lastX === -999 ? 0 : x - lastX;
+    const dy = lastY === -999 ? 0 : y - lastY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4 && lastX !== -999) return;
+
+    const count = Math.min(4, Math.max(1, Math.floor(dist / 10)));
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      spawn(x - dx * t, y - dy * t, dx, dy);
+    }
+    lastX = x;
+    lastY = y;
+    if (!rafId && !document.hidden) rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY), { passive: true });
+})();
+</script>
+<!-- /CRYOMILK_FROST_TRAIL -->
+<!-- CRYOMILK_FUN_PACK -->
+<style>
+  #cryo-frost-screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9992;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  body.cold-room #cryo-frost-screen { opacity: 1; }
+  #cow.cow-grabbing { cursor: grabbing !important; user-select: none; }
+</style>
+<script>
+(function () {
+  /* =========================================================
+     1. INTERACTIVE FROST-UP SCREEN & ICE-SCRAPER (Cold Room)
+  ========================================================= */
+  if (!document.getElementById('cryo-frost-screen')) {
+    const fCanvas = document.createElement('canvas');
+    fCanvas.id = 'cryo-frost-screen';
+    fCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fCanvas);
+    const fCtx = fCanvas.getContext('2d');
+    let fw = 0, fh = 0;
+
+    function resizeFrost() {
+      fw = fCanvas.width = window.innerWidth;
+      fh = fCanvas.height = window.innerHeight;
+    }
+    resizeFrost();
+    window.addEventListener('resize', resizeFrost, { passive: true });
+
+    // Slowly creep frost in from the 4 corners & edges while in Cold Room mode
+    function creepFrost() {
+      if (!document.body.classList.contains('cold-room') || document.hidden) return;
+      fCtx.save();
+      fCtx.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 6; i++) {
+        // Pick a point near an edge or corner
+        const side = Math.floor(Math.random() * 4);
+        let x, y;
+        const depth = Math.pow(Math.random(), 2.2) * Math.min(fw, fh) * 0.28;
+        if (side === 0) { x = Math.random() * fw; y = depth; }
+        else if (side === 1) { x = Math.random() * fw; y = fh - depth; }
+        else if (side === 2) { x = depth; y = Math.random() * fh; }
+        else { x = fw - depth; y = Math.random() * fh; }
+
+        const r = 18 + Math.random() * 34;
+        const grad = fCtx.createRadialGradient(x, y, 1, x, y, r);
+        grad.addColorStop(0, 'rgba(224, 242, 254, 0.085)');
+        grad.addColorStop(0.55, 'rgba(125, 211, 252, 0.05)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        fCtx.fillStyle = grad;
+        fCtx.beginPath();
+        fCtx.arc(x, y, r, 0, Math.PI * 2);
+        fCtx.fill();
+      }
+      fCtx.restore();
+    }
+    setInterval(creepFrost, 220);
+
+    // Wipe/melt frost away wherever the mouse moves
+    window.addEventListener('mousemove', (e) => {
+      if (!document.body.classList.contains('cold-room')) return;
+      fCtx.save();
+      fCtx.globalCompositeOperation = 'destination-out';
+      const r = 56;
+      const g = fCtx.createRadialGradient(e.clientX, e.clientY, 8, e.clientX, e.clientY, r);
+      g.addColorStop(0, 'rgba(0,0,0,0.85)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      fCtx.fillStyle = g;
+      fCtx.beginPath();
+      fCtx.arc(e.clientX, e.clientY, r, 0, Math.PI * 2);
+      fCtx.fill();
+      fCtx.restore();
+    }, { passive: true });
+
+    // Clear frost canvas when leaving Cold Room mode
+    new MutationObserver(() => {
+      if (!document.body.classList.contains('cold-room')) {
+        setTimeout(() => {
+          if (!document.body.classList.contains('cold-room')) fCtx.clearRect(0, 0, fw, fh);
+        }, 650);
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* =========================================================
+     2. DRAGGABLE & TOSSABLE COW MASCOT (Physics + Spring-Back)
+  ========================================================= */
+  const cow = document.getElementById('cow');
+  if (cow && !cow.dataset.tossReady) {
+    cow.dataset.tossReady = '1';
+    cow.style.touchAction = 'none';
+    let down = false, dragged = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    let vx = 0, vy = 0, lastT = 0, physRaf = 0;
+
+    cow.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      cancelAnimationFrame(physRaf);
+      down = true;
+      dragged = false;
+      sx = e.clientX;
+      sy = e.clientY;
+      vx = 0; vy = 0;
+      lastT = performance.now();
+      cow.classList.add('cow-grabbing');
+      if (cow.setPointerCapture) cow.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (!dragged && Math.hypot(dx, dy) > 6) dragged = true;
+      if (!dragged) return;
+
+      const now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      vx = (dx - ox) / dt * 16;
+      vy = (dy - oy) / dt * 16;
+      ox = dx;
+      oy = dy;
+      lastT = now;
+      cow.style.transition = 'none';
+      cow.style.transform = `translate(${ox}px, ${oy}px) rotate(${Math.max(-25, Math.min(25, vx * 1.5))}deg) scale(1.12)`;
+    });
+
+    function releaseCow() {
+      if (!down) return;
+      down = false;
+      cow.classList.remove('cow-grabbing');
+      if (!dragged) return;
+
+      // Suppress the click event right after a drag so it doesn't trigger hint/moo click
+      const blockClick = (ev) => { ev.stopImmediatePropagation(); ev.preventDefault(); };
+      cow.addEventListener('click', blockClick, { capture: true, once: true });
+      setTimeout(() => cow.removeEventListener('click', blockClick, { capture: true }), 80);
+
+      if (window.__play) window.__play('moo', 1.18);
+      if (window.__cow && window.__cow.speak) window.__cow.speak('Weeeee! 🐮💨', 2200);
+
+      // Physics toss with gravity & edge bounce, then spring back home
+      let bounces = 0;
+      const baseRect = cow.parentElement.getBoundingClientRect();
+      function step() {
+        vy += 0.65; // gravity
+        ox += vx;
+        oy += vy;
+        vx *= 0.985;
+
+        const cx = baseRect.left + ox;
+        const cy = baseRect.top + oy;
+        if (cx < 8) { ox = 8 - baseRect.left; vx = Math.abs(vx) * 0.72; bounces++; }
+        if (cx > window.innerWidth - 64) { ox = window.innerWidth - 64 - baseRect.left; vx = -Math.abs(vx) * 0.72; bounces++; }
+        if (cy < 8) { oy = 8 - baseRect.top; vy = Math.abs(vy) * 0.72; bounces++; }
+        if (cy > window.innerHeight - 64) { oy = window.innerHeight - 64 - baseRect.top; vy = -Math.abs(vy) * 0.65; vx *= 0.85; bounces++; }
+
+        cow.style.transform = `translate(${ox}px, ${oy}px) rotate(${vx * 2}deg)`;
+
+        if (bounces >= 3 || (Math.hypot(vx, vy) < 1.2 && cy >= window.innerHeight - 70)) {
+          // Spring back to perch
+          ox = 0; oy = 0;
+          cow.style.transition = 'transform 0.55s cubic-bezier(0.22, 1.28, 0.36, 1)';
+          cow.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+          setTimeout(() => { cow.style.transition = ''; cow.style.transform = ''; }, 580);
+          return;
+        }
+        physRaf = requestAnimationFrame(step);
+      }
+      physRaf = requestAnimationFrame(step);
+    }
+    window.addEventListener('pointerup', releaseCow);
+    window.addEventListener('pointercancel', releaseCow);
+  }
+
+  /* =========================================================
+     4. TACTILE SLIDER TICKS (Water Slider & Thermometer Drag)
+  ========================================================= */
+  if (!window.__cryoSliderTickBound) {
+    window.__cryoSliderTickBound = true;
+    let lastTickTime = 0, lastVal = null;
+    document.addEventListener('input', (e) => {
+      const sl = e.target;
+      if (!sl || sl.id !== 'water-slider') return;
+      if (sl.value === lastVal) return;
+      const now = performance.now();
+      if (now - lastTickTime < 35) return;
+      lastVal = sl.value;
+      lastTickTime = now;
+      const ratio = (parseFloat(sl.value) || 0) / (parseFloat(sl.max) || 30);
+      if (window.__play) window.__play('tick', ratio);
+    }, true);
+  }
+})();
+</script>
+<!-- /CRYOMILK_FUN_PACK -->
 </body>
 </html>
