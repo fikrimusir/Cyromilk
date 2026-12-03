@@ -1932,11 +1932,15 @@
   /* ---------- Cow mascot (Gesture Quiz tab) ---------- */
   var cw = document.createElement('div');
   cw.style.cssText = 'position:fixed;left:16px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:9400;display:none;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(380px,80vw)';
-  cw.innerHTML = '<div id="cow" style="font-size:52px;line-height:1;position:relative">🐮<span id="cow-fx" style="position:absolute;right:-8px;top:-6px;font-size:20px"></span></div>' +
+  cw.innerHTML = '<div id="cow" style="font-size:52px;line-height:1;position:relative">🐮<span id="cow-fx" style="position:absolute;right:-8px;top:-6px;font-size:20px"></span><span id="cow-info" title="Tap me for instructions" style="position:absolute;left:-8px;top:-4px;font-size:16px;animation:cowInfo 2s ease-in-out infinite">ℹ️</span></div>' +
     '<div id="cow-say" style="background:#fff;border:2px solid #bae6fd;border-radius:14px 14px 14px 4px;padding:8px 12px;font:600 13px/1.45 system-ui;max-height:45vh;overflow:auto;color:#0f172a;box-shadow:0 6px 18px rgba(2,132,199,.2);opacity:0;transition:opacity .25s"></div>';
   document.body.appendChild(cw);
-  var cow = cw.querySelector('#cow'), fx = cw.querySelector('#cow-fx'), say = cw.querySelector('#cow-say'), tm, lastExplain = '';
-  function speak(t, ms) { say.textContent = t; say.style.opacity = 1; clearTimeout(tm); tm = setTimeout(function () { say.style.opacity = 0; }, ms || 4000); }
+  var cow = cw.querySelector('#cow'), fx = cw.querySelector('#cow-fx'), say = cw.querySelector('#cow-say'), tm, lastExplain = '', busyUntil = 0;
+  function speak(t, ms, tip) {
+    if (tip && Date.now() < busyUntil) return;
+    busyUntil = tip ? 0 : Date.now() + (ms || 4000);
+    say.textContent = t; say.style.opacity = 1; clearTimeout(tm); tm = setTimeout(function () { say.style.opacity = 0; }, ms || 4000);
+  }
   function act(cls, emo, keep) {
     cow.classList.remove('cow-bounce', 'cow-shake', 'cow-shiver');
     void cow.offsetWidth;
@@ -1944,17 +1948,30 @@
     fx.textContent = emo || '';
     if (!keep) setTimeout(function () { fx.textContent = ''; }, 1500);
   }
+  var TIPS = {
+    notes: 'Drag the water slider. Press 🧊 Freeze test. Try ⚖️ Compare samples.',
+    calculator: 'Type any value. The answer updates live. Tap a chip for presets.',
+    practice: 'Solve the sample. Press Check Answer. Use 💡 hints or the 🧮 Calculator if stuck.',
+    quiz: 'Pick a set. Answer with mouse, keys 1–4, or fingers. Tap me for a hint (−1 point).',
+    guide: 'Allow camera access. Hold your hand 40–60 cm away. Hold steady for 1.5 s.'
+  };
+  var curTab = '', tipTm;
+  function showTip(ms, force) { if (TIPS[curTab] && !document.getElementById('tour-t')) speak(TIPS[curTab], ms || 9000, !force); }
   setInterval(function () {
-    var pq = document.getElementById('tab-quiz'), pn = document.getElementById('tab-notes');
-    var onQuiz = !!(pq && pq.classList.contains('active')), onNotes = !!(pn && pn.classList.contains('active'));
-    var on = (onQuiz || onNotes) && !document.getElementById('preloader');
-    var was = cw.style.display !== 'none'; cw.style.display = on ? 'flex' : 'none';
-    if (onQuiz && !was) speak('Moo! Pick a set and I will cheer you on! 🐄', 4500);
+    var ap = document.querySelector('.tab-panel.active'), name = ap ? ap.id.replace('tab-', '') : '';
+    var on = !!name && !document.getElementById('preloader');
+    cw.style.display = on ? 'flex' : 'none';
+    var inf = document.getElementById('cow-info'), qa = document.getElementById('quiz-active-view');
+    if (inf) inf.style.display = (name === 'quiz' && qa && !qa.classList.contains('is-hidden')) ? 'none' : '';
+    if (on && name !== curTab) {
+      curTab = name;
+      if (!document.getElementById('tour-t')) showTip();
+    }
   }, 400);
   cow.style.pointerEvents = 'auto'; cow.style.cursor = 'pointer';
   cow.setAttribute('role', 'button'); cow.setAttribute('tabindex', '0'); cow.setAttribute('aria-label', 'Tap the cow');
   var mcss = document.createElement('style');
-  mcss.textContent = '.fw{position:absolute;top:.1em;width:.6em;height:.8em;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(186,230,253,.65));border-radius:60% 40% 60% 40%;box-shadow:0 0 10px #bae6fd;animation:fwL .14s ease-in-out infinite alternate}.fw-l{left:-.42em;transform-origin:right center}.fw-r{right:-.42em;transform-origin:left center;animation-name:fwR}.fw.slow{animation-duration:.5s}@keyframes fwL{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}@keyframes fwR{from{transform:scaleX(-1) rotate(-20deg)}to{transform:scaleX(-1) rotate(18deg)}}.cow-crown{position:absolute;left:50%;top:-.42em;transform:translateX(-50%) rotate(-8deg);font-size:.5em}.cow-tag{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);white-space:nowrap;font:800 10px system-ui;color:#713f12;background:linear-gradient(90deg,#fde68a,#facc15);padding:1px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}';
+  mcss.textContent = '@keyframes cowInfo{50%{transform:scale(1.25)}}.fw{position:absolute;top:.1em;width:.6em;height:.8em;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(186,230,253,.65));border-radius:60% 40% 60% 40%;box-shadow:0 0 10px #bae6fd;animation:fwL .14s ease-in-out infinite alternate}.fw-l{left:-.42em;transform-origin:right center}.fw-r{right:-.42em;transform-origin:left center;animation-name:fwR}.fw.slow{animation-duration:.5s}@keyframes fwL{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}@keyframes fwR{from{transform:scaleX(-1) rotate(-20deg)}to{transform:scaleX(-1) rotate(18deg)}}.cow-crown{position:absolute;left:50%;top:-.42em;transform:translateX(-50%) rotate(-8deg);font-size:.5em}.cow-tag{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);white-space:nowrap;font:800 10px system-ui;color:#713f12;background:linear-gradient(90deg,#fde68a,#facc15);padding:1px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}';
   document.head.appendChild(mcss);
   function applyMaster() {
     if (cow.dataset.master) return; cow.dataset.master = '1';
@@ -1992,6 +2009,7 @@
     if (cowClicks >= 5) {
       cowClicks = 0;
       act('cow-bounce', '👑');
+      clearTimeout(tipTm);
       masterFairy();
       speak('🐮 MOO-STERPIECE! You unlocked the secret Master Moo badge! 🎉', 5000);
       if (window.__unlockBadge) window.__unlockBadge('masterMoo');
@@ -2000,8 +2018,8 @@
       return;
     }
     act('cow-bounce', '🎵');
-    speak('Mooooo! 🐄', 2500);
     if (window.__play) window.__play('moo', 1.0);
+    clearTimeout(tipTm); showTip(9000, true);
   }
   cow.addEventListener('click', moo);
   cow.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moo(e); } });
@@ -2011,7 +2029,7 @@
   window.__cow = { speak: speak, act: act };
   var PRAISE = ['Moo-velous! 🎉', 'Udderly correct!', 'Cream of the crop! 🥛', 'Nice one!'];
   window.addEventListener('quiz-explain', function (e) { lastExplain = e.detail || {}; });
-  window.addEventListener('quiz-next', function () { clearTimeout(tm); say.style.opacity = 0; });
+  window.addEventListener('quiz-next', function () { clearTimeout(tm); clearTimeout(tipTm); busyUntil = 0; say.style.opacity = 0; });
   window.addEventListener('quiz-answer', function (e) {
     var d = lastExplain, info = (d.explain || '') + (d.ref ? ' 📖 ' + d.ref : '');
     if (e.detail) {
@@ -2136,7 +2154,8 @@
 
   /* ===== 3. Easter-egg sounds ===== */
   var body = document.body, cold = body.classList.contains('cold-room');
-  new MutationObserver(function () { var n = body.classList.contains('cold-room'); if (n !== cold) { cold = n; play(n ? 'coldOn' : 'coldOff'); } }).observe(body, { attributes: true, attributeFilter: ['class'] });
+  var coldReady = false; document.addEventListener('DOMContentLoaded', function () { coldReady = true; });
+  new MutationObserver(function () { var n = body.classList.contains('cold-room'); if (n !== cold) { cold = n; if (coldReady) play(n ? 'coldOn' : 'coldOff'); } }).observe(body, { attributes: true, attributeFilter: ['class'] });
   [['ee-blizzard', 'blizzard'], ['ee-gold-banner', 'gold']].forEach(function (p) {
     var el = $(p[0]); if (!el) return; var on = false;
     new MutationObserver(function () { var n = el.classList.contains('show'); if (n && !on) play(p[1]); on = n; }).observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -2311,6 +2330,8 @@
   }
   window.addEventListener('keydown', function (e) {
     if (!pop || !pop.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tpx = $('tab-practice'), ae = document.activeElement;
+    if (!tpx || !tpx.classList.contains('active') || !(pop.contains(ae) || ae === document.body)) return;
     e.stopImmediatePropagation(); var k = e.key;
     if (k === 'Escape') { close(); return; }
     var map = /^[0-9]$/.test(k) ? k : (k === '.' || k === ',') ? '.' : k === '-' ? '±' : k === 'Backspace' ? '⌫' : k === 'Delete' ? 'C' : (k === 'Enter' || k === 'Tab') ? 'next' : null;
@@ -2321,6 +2342,8 @@
   btn.className = 'px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold text-sm shadow-sm transition';
   btn.textContent = '🧮 Calculator'; btn.addEventListener('click', function () { if (pop && pop.classList.contains('open')) close(); else open(); }); actions.appendChild(btn);
 
+  var tpn = $('tab-practice');
+  if (tpn) new MutationObserver(function () { if (!tpn.classList.contains('active') && pop && pop.classList.contains('open')) pop.classList.remove('open'); }).observe(tpn, { attributes: true, attributeFilter: ['class'] });
   var pr = $('practice-prompt');
   if (pr) new MutationObserver(function () { vals.A = { base: '', sample: '' }; vals.B.m = ''; lastRes = 0; if (pop && pop.classList.contains('open')) { setAct(0); render(); } }).observe(pr, { childList: true, characterData: true, subtree: true });
 })();
@@ -2766,7 +2789,8 @@
   if (fpdForm) {
     fpdForm.addEventListener('submit', () => {
       const mVal = parseFloat(document.getElementById('calc-m')?.value || '0');
-      if (mVal > 100) {
+      if (mVal > 100 && Date.now() > (fpdForm._zeroCool || 0)) {
+        fpdForm._zeroCool = Date.now() + 8000;
         document.body.classList.add('ee-shiver');
         setTimeout(() => document.body.classList.remove('ee-shiver'), 650);
         if (window.__snow) window.__snow(45, true, ['🥶', '🧊', '❄️'], true);
