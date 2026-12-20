@@ -4357,25 +4357,103 @@ document.addEventListener('DOMContentLoaded', function () {
   function openCertificate() {
     if (!currentUser || !bestCert) return;
     const canvas = $('lms-cert-canvas'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
-    const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#F0F9FF'); bg.addColorStop(0.5, '#FFFFFF'); bg.addColorStop(1, '#ECFEFF');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 14; ctx.strokeRect(28, 28, W - 56, H - 56);
-    ctx.strokeStyle = '#BAE6FD'; ctx.lineWidth = 3; ctx.strokeRect(48, 48, W - 96, H - 96);
-    ctx.fillStyle = '#0284C7'; ctx.font = '800 22px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('CRYOMILK • FSD46803 DAIRY PRODUCTS TECHNOLOGY', W / 2, 130);
-    ctx.fillStyle = '#0F172A'; ctx.font = '800 54px Georgia, serif'; ctx.fillText('Certificate of Completion', W / 2, 215);
-    ctx.fillStyle = '#64748B'; ctx.font = '600 22px Inter, system-ui, sans-serif'; ctx.fillText('This is proudly presented to', W / 2, 285);
-    ctx.fillStyle = '#0369A1'; ctx.font = '800 48px Inter, system-ui, sans-serif'; ctx.fillText(currentUser.full_name, W / 2, 360);
-    ctx.fillStyle = '#475569'; ctx.font = '700 22px "JetBrains Mono", monospace'; ctx.fillText(`Matric No: ${currentUser.matric_no}`, W / 2, 405);
-    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(260, 440); ctx.lineTo(W - 260, 440); ctx.stroke();
-    ctx.fillStyle = '#334155'; ctx.font = '500 22px Inter, system-ui, sans-serif'; ctx.fillText('for successfully completing the interactive learning modules and passing the', W / 2, 495);
-    ctx.font = '800 25px Inter, system-ui, sans-serif'; ctx.fillText('25-Question Milk Cryoscopy & Adulteration Detection Final Assessment', W / 2, 535);
-    ctx.fillStyle = '#ECFDF5'; ctx.strokeStyle = '#10B981'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(W / 2 - 210, 575, 420, 62, 31); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#047857'; ctx.font = '800 24px "JetBrains Mono", monospace'; ctx.fillText(`FINAL SCORE: ${bestCert.score}/${bestCert.total_questions} (${bestCert.percentage}%)`, W / 2, 614);
-    const issued = new Date(bestCert.taken_at || bestCert.issued_at || Date.now()).toLocaleDateString('en-MY', { year: 'numeric', month: 'long', day: 'numeric' });
-    ctx.fillStyle = '#475569'; ctx.font = '700 18px Inter, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`Date Issued: ${issued}`, 110, 745);
-    ctx.textAlign = 'right'; ctx.fillText(`Certificate ID: ${bestCert.certificate_code}`, W - 110, 745);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#94A3B8'; ctx.font = '600 15px Inter, system-ui, sans-serif'; ctx.fillText('Verified Digital Credential • CryoMilk Learning Platform', W / 2, 785);
+    ctx.save();
+    ctx.textBaseline = 'middle';
+
+    // Warm ivory background
+    ctx.fillStyle = '#FDFCF8';
+    ctx.fillRect(0, 0, W, H);
+
+    // Deep Navy outer frame + Metallic Gold inner frame + hairline
+    ctx.strokeStyle = '#0F2942'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+    ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 3; ctx.strokeRect(44, 44, W - 88, H - 88);
+    ctx.strokeStyle = '#E2D5B5'; ctx.lineWidth = 1.2; ctx.strokeRect(54, 54, W - 108, H - 108);
+
+    // Corner gold accents
+    ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 2.2;
+    [[44, 44, 1, 1], [W - 44, 44, -1, 1], [44, H - 44, 1, -1], [W - 44, H - 44, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      ctx.beginPath(); ctx.moveTo(cx, cy + sy * 12); ctx.lineTo(cx + sx * 36, cy + sy * 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + sx * 12, cy); ctx.lineTo(cx + sx * 12, cy + sy * 36); ctx.stroke();
+    });
+
+    // Top decorative gold rule + center diamond
+    ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(420, 125); ctx.lineTo(575, 125); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(625, 125); ctx.lineTo(780, 125); ctx.stroke();
+    ctx.fillStyle = '#C59B27';
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 117); ctx.lineTo(W / 2 + 8, 125);
+    ctx.lineTo(W / 2, 133); ctx.lineTo(W / 2 - 8, 125);
+    ctx.closePath(); ctx.fill();
+
+    // Main Title
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0F2942'; ctx.font = 'bold 54px Georgia, serif';
+    ctx.fillText('CERTIFICATE', W / 2, 205);
+    ctx.fillStyle = '#C59B27'; ctx.font = '700 20px Inter, system-ui, sans-serif';
+    ctx.fillText('O F   C O M P L E T I O N', W / 2, 258);
+
+    // Presentation line
+    ctx.fillStyle = '#64748B'; ctx.font = '700 15px Inter, system-ui, sans-serif';
+    ctx.fillText('THIS IS PROUDLY PRESENTED TO', W / 2, 325);
+
+    // Student Full Name + gold underline + Student ID
+    ctx.fillStyle = '#0F2942'; ctx.font = 'bold 44px Georgia, serif';
+    ctx.fillText(currentUser.full_name, W / 2, 395);
+    ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(300, 432); ctx.lineTo(900, 432); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText(`Student ID: ${currentUser.matric_no}`, W / 2, 464);
+
+    // Achievement text (no old header, no "25-Question")
+    ctx.fillStyle = '#334155'; ctx.font = '500 19px Inter, system-ui, sans-serif';
+    ctx.fillText('for successfully completing the interactive learning modules and passing the', W / 2, 524);
+    ctx.fillStyle = '#0F2942'; ctx.font = 'bold 24px Georgia, serif';
+    ctx.fillText('Milk Cryoscopy & Adulteration Detection Final Assessment', W / 2, 560);
+
+    // Dynamic Academic Distinction Badge
+    const pctNum = Number(bestCert.percentage || 0);
+    const tier = pctNum >= 90 ? 'AWARDED WITH HIGH DISTINCTION'
+      : pctNum >= 80 ? 'AWARDED WITH DISTINCTION'
+      : 'AWARDED WITH MERIT';
+    const badgeText = `${tier}  •  ${pctNum.toFixed(1)}%`;
+    ctx.fillStyle = '#0F2942'; ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(W / 2 - 265, 596, 530, 54, 27); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FDFCF8'; ctx.font = '700 17px Inter, system-ui, sans-serif';
+    ctx.fillText(badgeText, W / 2, 623);
+
+    // Issue Date & Year
+    const issuedDate = new Date(bestCert.taken_at || bestCert.issued_at || Date.now());
+    const issuedStr = issuedDate.toLocaleDateString('en-MY', { year: 'numeric', month: 'long', day: 'numeric' });
+    const issuedYear = String(issuedDate.getFullYear());
+
+    // Gold Seal in bottom center
+    ctx.fillStyle = '#C59B27'; ctx.strokeStyle = '#9A7611'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(W / 2, 722, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FDFCF8'; ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(W / 2, 722, 35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0F2942'; ctx.font = '800 11px Inter, system-ui, sans-serif';
+    ctx.fillText('VERIFIED', W / 2, 715);
+    ctx.fillStyle = '#C59B27'; ctx.font = 'bold 13px Georgia, serif';
+    ctx.fillText(issuedYear, W / 2, 733);
+
+    // Left footer: Date Issued
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(120, 722); ctx.lineTo(360, 722); ctx.stroke();
+    ctx.fillStyle = '#0F2942'; ctx.font = 'bold 17px Georgia, serif';
+    ctx.fillText(issuedStr, 240, 703);
+    ctx.fillStyle = '#64748B'; ctx.font = '700 12px Inter, system-ui, sans-serif';
+    ctx.fillText('DATE ISSUED', 240, 742);
+
+    // Right footer: Certificate ID
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(840, 722); ctx.lineTo(1080, 722); ctx.stroke();
+    ctx.fillStyle = '#0F2942'; ctx.font = '700 17px "JetBrains Mono", monospace';
+    ctx.fillText(bestCert.certificate_code, 960, 703);
+    ctx.fillStyle = '#64748B'; ctx.font = '700 12px Inter, system-ui, sans-serif';
+    ctx.fillText('CERTIFICATE ID', 960, 742);
+
+    ctx.restore();
     $('lms-cert-modal').classList.remove('is-hidden');
   }
   $('lms-view-cert-btn').addEventListener('click', openCertificate);
