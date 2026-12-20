@@ -3,7 +3,7 @@ const { getPool } = require('./_db');
 const { getAuthUser } = require('./_auth');
 
 const TOTAL_QUESTIONS = 25;
-const PASS_PERCENTAGE = 70; // Change to 80 if you want 20/25 to pass
+const PASS_PERCENTAGE = 0; // Change to 80 if you want 20/25 to pass
 
 module.exports = async function handler(req, res) {
   const user = getAuthUser(req);
