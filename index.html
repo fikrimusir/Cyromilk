@@ -171,7 +171,7 @@
 
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -183,30 +183,30 @@
             <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CryoMilk</h1>
             <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">FSD46803</span>
           </div>
-          <p class="text-xs text-slate-500 font-medium">Detect Milk Adulteration : Hands-Free</p>
+          <p class="hidden xl:block text-[11px] text-slate-500 font-medium whitespace-nowrap">Detect Milk Adulteration : Hands-Free</p>
         </div>
       </div>
 
       <nav class="flex flex-nowrap items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Main Tabs">
         <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
-          ❄️ 1. Learning
+          ❄️ Learning
         </button>
         <button type="button" data-tab="calculator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🧮 2a. Activity: Calc
+          🧮 Calc
         </button>
         <button type="button" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🧪 2b. Activity: Lab
+          🧪 Practice
         </button>
         <button type="button" data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🎓 3. Assessment
+          🎓 Assessment
         </button>
         <button type="button" data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          📖 User Guide
+          📖 Guide
         </button>
       </nav>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="lms-auth-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition whitespace-nowrap">
-          👤 Sign In / Sign Up
+        <button type="button" id="lms-auth-btn" title="Sign In / Sign Up" aria-label="Sign In / Sign Up" class="w-9 h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>
         </button>
         <button type="button" id="cold-room-btn" title="Toggle Cold Room Dark Mode" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-sky-300 hover:bg-slate-800 border border-sky-500/30 shadow-sm transition shrink-0">
         🌙❄️ Cold Room
@@ -4251,14 +4251,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const authBtn = $('lms-auth-btn');
     const progWrap = $('lms-progress-wrap'); if (progWrap) progWrap.classList.toggle('is-hidden', !currentUser);
     if (currentUser) {
-      authBtn.textContent = `👤 ${currentUser.full_name.split(' ')[0]} (${currentUser.matric_no})`;
-      authBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition whitespace-nowrap';
+      const initials = currentUser.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      authBtn.textContent = initials || 'ME';
+      authBtn.title = `${currentUser.full_name} (${currentUser.matric_no})`;
+      authBtn.className = 'w-9 h-9 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs';
       $('lms-auth-logged-out').classList.add('is-hidden'); $('lms-auth-logged-in').classList.remove('is-hidden');
       $('lms-profile-name').textContent = currentUser.full_name;
       $('lms-profile-meta').textContent = `${currentUser.matric_no} • ${currentUser.email}`;
     } else {
-      authBtn.textContent = '👤 Sign In / Sign Up';
-      authBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition whitespace-nowrap';
+      authBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>';
+      authBtn.title = 'Sign In / Sign Up';
+      authBtn.className = 'w-9 h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs';
       $('lms-auth-logged-out').classList.remove('is-hidden'); $('lms-auth-logged-in').classList.add('is-hidden');
     }
     const doneCount = MILESTONES.filter(m => completed.has(m.key)).length;
