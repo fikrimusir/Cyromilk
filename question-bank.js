@@ -182,4 +182,22 @@
     if (x.options.length !== 4 || x.answer < 0 || x.answer > 3 || new Set(x.options).size !== 4)
       console.warn('Question bank:', st.id, 'question', i + 1, 'needs 4 unique options and a valid answer');
   }));
+    function buildFinalAssessment() {
+    var shuffleArr = function (arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    };
+    var concepts = shuffleArr(CONCEPTS.concat(NORMAL)).slice(0, 10);
+    var qcPool = USES.concat([SET1[0], SET1[1], SET1[3], SET1[4], SET1[7]]);
+    var qc = shuffleArr(qcPool).slice(0, 5);
+    var calcs = shuffleArr(waterSet().slice(0, 5).concat(calcSet().slice(0, 5)));
+    return shuffleArr(concepts.concat(qc).concat(calcs)).slice(0, 25).map(function (x) {
+      return { q: x.q, options: x.options.slice(), answer: x.answer, explain: x.explain, ref: x.ref || 'FSD46803' };
+    });
+  }
+  window.getFinalAssessmentQuestions = buildFinalAssessment;
 })();

@@ -2,10 +2,16 @@ const jwt = require('jsonwebtoken');
 const cookie = require('cookie');
 
 const COOKIE_NAME = 'cryomilk_session';
-const JWT_SECRET = process.env.JWT_SECRET || 'change-me-in-vercel-env';
+
+function getJwtSecret() {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
+    throw new Error('Server misconfiguration: JWT_SECRET must be set (min 16 chars).');
+  }
+  return process.env.JWT_SECRET;
+}
 
 function setAuthCookie(res, payload) {
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  const token = jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
   const serialized = cookie.serialize(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -32,7 +38,7 @@ function getAuthUser(req) {
   const token = cookies[COOKIE_NAME];
   if (!token) return null;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch {
     return null;
   }
