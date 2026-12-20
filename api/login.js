@@ -1,0 +1,45 @@
+const bcrypt = require('bcryptjs');
+const { getPool } = require('./_db');
+const { setAuthCookie } = require('./_auth');
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const { email, password } = req.body || {};
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  try {
+    const pool = getPool();
+    const [rows] = await pool.execute(
+      'SELECT id, full_name, matric_no, email, password_hash FROM users WHERE email = ? LIMIT 1',
+      [String(email).trim().toLowerCase()]
+    );
+
+    const row = rows[0];
+    if (!row) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const match = await bcrypt.compare(password, row.password_hash);
+    if (!match) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const user = {
+      id: row.id,
+      full_name: row.full_name,
+      matric_no: row.matric_no,
+      email: row.email
+    };
+
+    setAuthCookie(res, user);
+    return res.status(200).json({ user });
+  } catch (err) {
+    console.error('Login error:', err);
+    return res.status(500).json({ error: 'Login failed.' });
+  }
+};
