@@ -215,7 +215,7 @@
     </div>
   </header>
 
-  <div id="lms-progress-wrap" class="bg-white/95 border-b border-sky-100 shadow-sm">
+  <div id="lms-progress-wrap" class="is-hidden bg-white/95 border-b border-sky-100 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[220px]">
@@ -4249,6 +4249,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function updateUI() {
     const authBtn = $('lms-auth-btn');
+    const progWrap = $('lms-progress-wrap'); if (progWrap) progWrap.classList.toggle('is-hidden', !currentUser);
     if (currentUser) {
       authBtn.textContent = `👤 ${currentUser.full_name.split(' ')[0]} (${currentUser.matric_no})`;
       authBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition whitespace-nowrap';
@@ -4281,7 +4282,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   async function markMilestone(key) {
-    if (completed.has(key)) return;
+    if (!currentUser || completed.has(key)) return;
     completed.add(key); updateUI();
     if (currentUser) {
       try { const data = await api('/api/progress', { method: 'POST', body: JSON.stringify({ module_key: key }) }); completed = new Set(data.progress || []); updateUI(); } catch (e) {}
@@ -4290,7 +4291,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   async function loadSession() {
     try { const data = await api('/api/me'); currentUser = data.user || null; completed = new Set(data.progress || []); bestCert = data.bestCertificate || null; } catch (e) {}
-    if (!completed.has('notes_read')) markMilestone('notes_read');
+    if (currentUser && !completed.has('notes_read')) markMilestone('notes_read');
     updateUI();
   }
 
@@ -4300,7 +4301,7 @@ document.addEventListener('DOMContentLoaded', function () {
   $('lms-tab-register').addEventListener('click', () => { $('lms-register-form').classList.remove('is-hidden'); $('lms-login-form').classList.add('is-hidden'); $('lms-tab-register').classList.add('bg-white', 'text-sky-700', 'shadow-sm'); $('lms-tab-login').classList.remove('bg-white', 'text-sky-700', 'shadow-sm'); });
   $('lms-login-form').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('lms-login-err'); err.classList.add('is-hidden'); try { await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('lms-login-email').value, password: $('lms-login-pass').value }) }); await loadSession(); $('lms-auth-modal').classList.add('is-hidden'); } catch (ex) { err.textContent = ex.message; err.classList.remove('is-hidden'); } });
   $('lms-register-form').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('lms-reg-err'); err.classList.add('is-hidden'); try { await api('/api/register', { method: 'POST', body: JSON.stringify({ full_name: $('lms-reg-name').value, matric_no: $('lms-reg-matric').value, email: $('lms-reg-email').value, password: $('lms-reg-pass').value }) }); await loadSession(); $('lms-auth-modal').classList.add('is-hidden'); } catch (ex) { err.textContent = ex.message; err.classList.remove('is-hidden'); } });
-  $('lms-logout-btn').addEventListener('click', async () => { try { await api('/api/logout', { method: 'POST' }); } catch (e) {} currentUser = null; completed = new Set(['notes_read']); bestCert = null; updateUI(); $('lms-auth-modal').classList.add('is-hidden'); });
+  $('lms-logout-btn').addEventListener('click', async () => { try { await api('/api/logout', { method: 'POST' }); } catch (e) {} currentUser = null; completed = new Set(); bestCert = null; updateUI(); $('lms-auth-modal').classList.add('is-hidden'); });
   $('lms-checklist-toggle').addEventListener('click', () => { const p = $('lms-checklist-panel'); p.classList.toggle('is-hidden'); $('lms-checklist-toggle').textContent = p.classList.contains('is-hidden') ? 'Checklist ▼' : 'Checklist ▲'; });
   $('lms-next-step-btn').addEventListener('click', () => { const btn = document.querySelector(`.nav-btn[data-tab="${$('lms-next-step-btn').dataset.targetTab || 'notes'}"]`); if (btn) btn.click(); });
   const replayBtn = $('guide-replay-tour'); if (replayBtn) replayBtn.addEventListener('click', () => { const tb = $('tour-btn'); if (tb) tb.click(); });
