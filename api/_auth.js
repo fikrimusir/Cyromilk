@@ -11,13 +11,13 @@ function getJwtSecret() {
 }
 
 function setAuthCookie(res, payload) {
-  const token = jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
+  const token = jwt.sign(payload, getJwtSecret(), { expiresIn: '12h' });
+  // Session cookie (no maxAge/expires) so closing the browser window clears it.
   const serialized = cookie.serialize(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7
+    path: '/'
   });
   res.setHeader('Set-Cookie', serialized);
 }

@@ -61,8 +61,39 @@
       transition: box-shadow 0.15s ease;
     }
   
-  .nav-btn { white-space: nowrap !important; padding: 0.45rem 0.7rem !important; font-size: 0.8125rem !important; }
-  #cold-room-btn { white-space: nowrap !important; }
+  .nav-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.8125rem !important;
+    line-height: 1.2 !important;
+    min-height: 2.25rem;
+    cursor: pointer;
+  }
+  #cold-room-btn { white-space: nowrap; }
+  .site-nav { scrollbar-width: none; -ms-overflow-style: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  @media (max-width: 639px) {
+    .site-nav { gap: 0.1rem; }
+    .nav-btn { padding: 0.45rem 0.35rem !important; font-size: 0.6875rem !important; gap: 0.25rem; }
+  }
+  @media (max-width: 359px) {
+    .nav-btn { padding: 0.45rem 0.35rem !important; font-size: 0.6875rem !important; }
+    .nav-btn .nav-emoji { display: none; }
+    #lms-auth-btn { max-width: 112px; }
+    #lms-auth-name { max-width: 60px; }
+  }
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid #0284C7;
+    outline-offset: 2px;
+  }
+  body.cold-room a:focus-visible, body.cold-room button:focus-visible,
+  body.cold-room summary:focus-visible, body.cold-room [tabindex]:focus-visible {
+    outline-color: #38BDF8;
+  }
 </style>
 <style>
   #preloader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#f8fafc 55%,#ede9fe);color:#0f172a;font-family:Inter,system-ui,sans-serif;transition:opacity .6s ease,visibility .6s ease}
@@ -171,46 +202,53 @@
 
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-3 gap-y-2">
+      <div class="order-1 flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
           </svg>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CryoMilk</h1>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">FSD46803</span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap">CryoMilk</h1>
+            <span class="hidden xl:inline-flex text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 whitespace-nowrap">FSD46803</span>
           </div>
           <p class="hidden xl:block text-[11px] text-slate-500 font-medium whitespace-nowrap">Detect Milk Adulteration : Hands-Free</p>
         </div>
       </div>
 
-      <nav class="flex flex-nowrap items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Main Tabs">
-        <button type="button" data-tab="notes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm">
-          ❄️ Learning
+      <div class="order-3 lg:order-2 w-full lg:w-auto lg:flex-1 min-w-0 flex lg:justify-center">
+        <nav class="site-nav w-full lg:w-auto flex flex-nowrap items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Main Tabs">
+          <button type="button" data-tab="notes" class="nav-btn rounded-lg font-semibold transition bg-white text-sky-700 shadow-sm">
+            <span class="nav-emoji" aria-hidden="true">❄️</span> Learning
+          </button>
+          <button type="button" data-tab="calculator" class="nav-btn rounded-lg font-semibold transition text-slate-600 hover:text-slate-900">
+            <span class="nav-emoji" aria-hidden="true">🧮</span> Calc
+          </button>
+          <button type="button" data-tab="practice" class="nav-btn rounded-lg font-semibold transition text-slate-600 hover:text-slate-900">
+            <span class="nav-emoji" aria-hidden="true">🧪</span> Practice
+          </button>
+          <button type="button" data-tab="quiz" class="nav-btn rounded-lg font-semibold transition text-slate-600 hover:text-slate-900">
+            <span class="nav-emoji" aria-hidden="true">🎓</span> Assessment
+          </button>
+          <button type="button" data-tab="guide" class="nav-btn rounded-lg font-semibold transition text-slate-600 hover:text-slate-900">
+            <span class="nav-emoji" aria-hidden="true">📖</span> Guide
+          </button>
+        </nav>
+      </div>
+
+      <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="lms-auth-btn" title="Sign In / Sign Up" aria-label="Sign In / Sign Up" class="h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center gap-2 px-2.5 font-bold text-xs shrink-0 max-w-[150px] sm:max-w-[200px] lg:max-w-[220px]">
+          <span id="lms-auth-avatar" aria-hidden="true" class="w-4 h-4 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>
+          </span>
+          <span id="lms-auth-name" class="hidden sm:inline text-xs font-bold whitespace-nowrap">Sign In</span>
         </button>
-        <button type="button" data-tab="calculator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🧮 Calc
+        <button type="button" id="cold-room-btn" title="Switch to Cold Room dark mode" aria-label="Switch to Cold Room dark mode" class="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold bg-slate-900 text-sky-300 hover:bg-slate-800 border border-sky-500/30 shadow-sm transition shrink-0">
+          <span id="cold-room-icon" aria-hidden="true">🌙</span>
+          <span id="cold-room-label" class="hidden sm:inline">Cold Room</span>
         </button>
-        <button type="button" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🧪 Practice
-        </button>
-        <button type="button" data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          🎓 Assessment
-        </button>
-        <button type="button" data-tab="guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          📖 Guide
-        </button>
-      </nav>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="lms-auth-btn" title="Sign In / Sign Up" aria-label="Sign In / Sign Up" class="w-9 h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>
-        </button>
-        <button type="button" id="cold-room-btn" title="Toggle Cold Room Dark Mode" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-sky-300 hover:bg-slate-800 border border-sky-500/30 shadow-sm transition shrink-0">
-        🌙❄️ Cold Room
-      </button>
       </div>
     </div>
   </header>
@@ -323,9 +361,9 @@
             <h3 class="text-lg font-bold text-slate-900">🔬 Live Cryoscope Simulator</h3>
             <p class="text-sm text-slate-500">Drag the slider to add water to raw milk and watch the freezing point shift in real time.</p>
           </div>
-          <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 max-w-full">
             <label for="sim-baseline" class="text-xs font-semibold text-slate-600">Pure Milk Baseline (T<sub>base</sub>):</label>
-            <select id="sim-baseline" class="text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-sky-700">
+            <select id="sim-baseline" class="text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-sky-700 w-full sm:w-auto max-w-full">
               <option value="-0.522" selected>-0.522 °C (Lecture average)</option>
               <option value="-0.550">-0.550 °C (Lecture worked examples)</option>
               <option value="-0.512">-0.512 °C (Least negative normal)</option>
@@ -349,8 +387,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="is-hidden bg-slate-50 rounded-2xl p-4 border border-slate-200">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Sample Freezing Pt</p>
                 <p id="sim-fp-val" class="font-mono text-2xl font-extrabold text-slate-900 mt-1">-0.522 °C</p>
               </div>
@@ -2501,7 +2539,7 @@
 <style>
   body.cold-room { background-color: #0B1120 !important; color: #E2E8F0 !important; }
   body.cold-room header, body.cold-room footer { background-color: rgba(15, 23, 42, 0.94) !important; border-color: #1E293B !important; }
-  body.cold-room .bg-white { background-color: #111827 !important; border-color: #1E293B !important; }
+  body.cold-room .bg-white, body.cold-room .bg-white\/95, body.cold-room #lms-progress-wrap { background-color: #111827 !important; border-color: #1E293B !important; }
   body.cold-room .bg-slate-50, body.cold-room .bg-slate-50\/70, body.cold-room .bg-slate-50\/50, body.cold-room .bg-slate-100 { background-color: #1E293B !important; border-color: #334155 !important; }
   body.cold-room .bg-sky-50, body.cold-room .bg-sky-50\/70, body.cold-room .bg-sky-50\/50 { background-color: rgba(14, 116, 144, 0.18) !important; border-color: rgba(56, 189, 248, 0.3) !important; }
   body.cold-room .text-slate-900, body.cold-room .text-slate-800 { color: #F8FAFC !important; }
@@ -2527,7 +2565,14 @@
   const coldBtn = document.getElementById('cold-room-btn');
   function applyColdRoom(on) {
     document.body.classList.toggle('cold-room', on);
-    if (coldBtn) coldBtn.textContent = on ? '☀️ Light Lab' : '🌙❄️ Cold Room';
+    if (coldBtn) {
+      const coldIcon = document.getElementById('cold-room-icon');
+      const coldLabel = document.getElementById('cold-room-label');
+      if (coldIcon) coldIcon.textContent = on ? '☀️' : '🌙';
+      if (coldLabel) coldLabel.textContent = on ? 'Light Lab' : 'Cold Room';
+      coldBtn.title = on ? 'Switch to light mode' : 'Switch to Cold Room dark mode';
+      coldBtn.setAttribute('aria-label', on ? 'Switch to light mode' : 'Switch to Cold Room dark mode');
+    }
     try { localStorage.setItem('cryoColdRoom', on ? '1' : '0'); } catch (e) {}
   }
   try { applyColdRoom(localStorage.getItem('cryoColdRoom') === '1'); } catch (e) {}
@@ -4166,30 +4211,31 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- ================= LMS MODALS & LOGIC ================= -->
 <div id="lms-auth-modal" class="is-hidden fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-sky-100 relative">
-    <button type="button" id="lms-auth-close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+    <button type="button" id="lms-auth-close" aria-label="Close sign in dialog" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
     <div id="lms-auth-logged-out">
+      <p id="lms-session-notice" class="is-hidden mb-4 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-900" role="status"></p>
       <div class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-5">
         <button type="button" id="lms-tab-login" class="flex-1 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm">Log In</button>
         <button type="button" id="lms-tab-register" class="flex-1 py-2 rounded-lg text-xs font-extrabold text-slate-600">Sign Up</button>
       </div>
       <form id="lms-login-form" class="space-y-3">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Email</label><input id="lms-login-email" type="email" required placeholder="student@unisza.edu.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label><input id="lms-login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+        <div><label for="lms-login-email" class="block text-xs font-bold text-slate-700 mb-1">Email</label><input id="lms-login-email" type="email" required placeholder="student@unisza.edu.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+        <div><label for="lms-login-pass" class="block text-xs font-bold text-slate-700 mb-1">Password</label><input id="lms-login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
         <p id="lms-login-err" class="is-hidden text-xs font-bold text-rose-600"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm">Log In</button>
       </form>
       <form id="lms-register-form" class="is-hidden space-y-3">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Full Name (Printed on Certificate)</label><input id="lms-reg-name" type="text" required placeholder="e.g., Muhammad Fikri Bin Mohd Musir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Matric / Student ID</label><input id="lms-reg-matric" type="text" required placeholder="e.g., 078152" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Email</label><input id="lms-reg-email" type="email" required placeholder="student@unisza.edu.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars)</label><input id="lms-reg-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+        <div><label for="lms-reg-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name (Printed on Certificate)</label><input id="lms-reg-name" type="text" required placeholder="e.g., Ahmad Bin Abu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+        <div><label for="lms-reg-matric" class="block text-xs font-bold text-slate-700 mb-1">Matric / Student ID</label><input id="lms-reg-matric" type="text" required placeholder="e.g., 078152" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" /></div>
+        <div><label for="lms-reg-email" class="block text-xs font-bold text-slate-700 mb-1">Email</label><input id="lms-reg-email" type="email" required placeholder="student@unisza.edu.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+        <div><label for="lms-reg-pass" class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars)</label><input id="lms-reg-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
         <p id="lms-reg-err" class="is-hidden text-xs font-bold text-rose-600"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">Create Account</button>
       </form>
     </div>
     <div id="lms-auth-logged-in" class="is-hidden space-y-4">
       <div><span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">● Signed In</span><h3 id="lms-profile-name" class="text-lg font-extrabold text-slate-900 mt-0.5"></h3><p id="lms-profile-meta" class="text-xs font-mono text-slate-500"></p></div>
-      <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-xs space-y-1"><p class="font-bold text-sky-900">Your progress is automatically synced to MySQL.</p><p id="lms-profile-cert-status" class="text-sky-700"></p></div>
+      <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-xs space-y-1"><p class="font-bold text-sky-900">Your progress is automatically saved.</p><p id="lms-profile-cert-status" class="text-sky-700"></p></div>
       <div class="flex gap-2"><button type="button" id="lms-profile-cert-btn" class="is-hidden flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">🏅 Open Certificate</button><button type="button" id="lms-logout-btn" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Log Out</button></div>
     </div>
   </div>
@@ -4239,6 +4285,20 @@ document.addEventListener('DOMContentLoaded', function () {
     { key: 'final_passed', tab: 'quiz', label: 'Pass 25-Q Final Assessment' }
   ];
   let currentUser = null, completed = new Set(), bestCert = null, practiceSolvedCount = 0;
+  const SESSION_FLAG = 'cryoSessionActive';
+  const IDLE_TIMEOUT_MINUTES = 30;
+  const IDLE_TIMEOUT_MS = IDLE_TIMEOUT_MINUTES * 60 * 1000;
+  let idleTimer = null, lastActivityAt = Date.now();
+
+  function markTabSession(active) {
+    try {
+      if (active) sessionStorage.setItem(SESSION_FLAG, '1');
+      else sessionStorage.removeItem(SESSION_FLAG);
+    } catch (e) {}
+  }
+  function hasTabSession() {
+    try { return sessionStorage.getItem(SESSION_FLAG) === '1'; } catch (e) { return true; }
+  }
 
   async function api(path, opts = {}) {
     const res = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
@@ -4249,19 +4309,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function updateUI() {
     const authBtn = $('lms-auth-btn');
+    const authAvatar = $('lms-auth-avatar');
+    const authName = $('lms-auth-name');
     const progWrap = $('lms-progress-wrap'); if (progWrap) progWrap.classList.toggle('is-hidden', !currentUser);
     if (currentUser) {
       const initials = currentUser.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-      authBtn.textContent = initials || 'ME';
+      authBtn.className = 'h-9 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-2 px-2.5 font-bold text-xs shrink-0 max-w-[150px] sm:max-w-[200px] lg:max-w-[220px]';
+      if (authAvatar) {
+        authAvatar.className = 'w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-[10px] font-extrabold leading-none';
+        authAvatar.textContent = initials || 'ME';
+      }
+      if (authName) {
+        authName.className = 'truncate text-xs font-bold max-w-[78px] sm:max-w-[140px] lg:max-w-[160px]';
+        authName.textContent = currentUser.full_name;
+      }
       authBtn.title = `${currentUser.full_name} (${currentUser.matric_no})`;
-      authBtn.className = 'w-9 h-9 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs';
+      authBtn.setAttribute('aria-label', `Account menu for ${currentUser.full_name}, ${currentUser.matric_no}`);
       $('lms-auth-logged-out').classList.add('is-hidden'); $('lms-auth-logged-in').classList.remove('is-hidden');
       $('lms-profile-name').textContent = currentUser.full_name;
       $('lms-profile-meta').textContent = `${currentUser.matric_no} • ${currentUser.email}`;
     } else {
-      authBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>';
+      authBtn.className = 'h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center gap-2 px-2.5 font-bold text-xs shrink-0';
+      if (authAvatar) {
+        authAvatar.className = 'w-4 h-4 flex items-center justify-center shrink-0';
+        authAvatar.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>';
+      }
+      if (authName) {
+        authName.className = 'hidden sm:inline text-xs font-bold whitespace-nowrap';
+        authName.textContent = 'Sign In';
+      }
       authBtn.title = 'Sign In / Sign Up';
-      authBtn.className = 'w-9 h-9 rounded-full bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition flex items-center justify-center shrink-0 font-extrabold text-xs';
+      authBtn.setAttribute('aria-label', 'Sign In / Sign Up');
       $('lms-auth-logged-out').classList.remove('is-hidden'); $('lms-auth-logged-in').classList.add('is-hidden');
     }
     const doneCount = MILESTONES.filter(m => completed.has(m.key)).length;
@@ -4292,9 +4370,69 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function clearIdleTimer() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+  }
+  function scheduleIdleLogout() {
+    clearIdleTimer();
+    if (!currentUser) return;
+    lastActivityAt = Date.now();
+    idleTimer = setTimeout(() => {
+      if (!currentUser) return;
+      if (Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS) {
+        signOut(`You were signed out after ${IDLE_TIMEOUT_MINUTES} minutes of inactivity. Please log in again.`, true);
+      } else {
+        scheduleIdleLogout();
+      }
+    }, IDLE_TIMEOUT_MS);
+  }
+  function onUserActivity() {
+    if (!currentUser) return;
+    const now = Date.now();
+    if (now - lastActivityAt < 1000) return;
+    scheduleIdleLogout();
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(ev =>
+    window.addEventListener(ev, onUserActivity, { passive: true })
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentUser && Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS) {
+      signOut(`You were signed out after ${IDLE_TIMEOUT_MINUTES} minutes of inactivity. Please log in again.`, true);
+    }
+  });
+
+  function showSessionNotice(message) {
+    const notice = $('lms-session-notice');
+    if (!notice) return;
+    notice.textContent = message || '';
+    notice.classList.toggle('is-hidden', !message);
+  }
+
+  async function signOut(noticeMessage, openModal) {
+    clearIdleTimer();
+    markTabSession(false);
+    try { await api('/api/logout', { method: 'POST' }); } catch (e) {}
+    currentUser = null; completed = new Set(); bestCert = null;
+    updateUI();
+    ['lms-auth-modal', 'lms-exam-modal', 'lms-cert-modal'].forEach(id => { const el = $(id); if (el) el.classList.add('is-hidden'); });
+    showSessionNotice(noticeMessage);
+    if (noticeMessage && openModal) $('lms-auth-modal').classList.remove('is-hidden');
+  }
+
   async function loadSession() {
-    try { const data = await api('/api/me'); currentUser = data.user || null; completed = new Set(data.progress || []); bestCert = data.bestCertificate || null; } catch (e) {}
-    if (currentUser && !completed.has('notes_read')) markMilestone('notes_read');
+    try { const data = await api('/api/me'); currentUser = data.user || null; completed = new Set(data.progress || []); bestCert = data.bestCertificate || null; } catch (e) { currentUser = null; }
+    if (currentUser && !hasTabSession()) {
+      await signOut('Your previous session ended when the window was closed. Please log in again.', false);
+      return;
+    }
+    if (currentUser) {
+      markTabSession(true);
+      if (!completed.has('notes_read')) markMilestone('notes_read');
+      scheduleIdleLogout();
+    } else {
+      clearIdleTimer();
+    }
+    showSessionNotice('');
     updateUI();
   }
 
@@ -4302,9 +4440,60 @@ document.addEventListener('DOMContentLoaded', function () {
   $('lms-auth-close').addEventListener('click', () => $('lms-auth-modal').classList.add('is-hidden'));
   $('lms-tab-login').addEventListener('click', () => { $('lms-login-form').classList.remove('is-hidden'); $('lms-register-form').classList.add('is-hidden'); $('lms-tab-login').classList.add('bg-white', 'text-sky-700', 'shadow-sm'); $('lms-tab-register').classList.remove('bg-white', 'text-sky-700', 'shadow-sm'); });
   $('lms-tab-register').addEventListener('click', () => { $('lms-register-form').classList.remove('is-hidden'); $('lms-login-form').classList.add('is-hidden'); $('lms-tab-register').classList.add('bg-white', 'text-sky-700', 'shadow-sm'); $('lms-tab-login').classList.remove('bg-white', 'text-sky-700', 'shadow-sm'); });
-  $('lms-login-form').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('lms-login-err'); err.classList.add('is-hidden'); try { await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('lms-login-email').value, password: $('lms-login-pass').value }) }); await loadSession(); $('lms-auth-modal').classList.add('is-hidden'); } catch (ex) { err.textContent = ex.message; err.classList.remove('is-hidden'); } });
-  $('lms-register-form').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('lms-reg-err'); err.classList.add('is-hidden'); try { await api('/api/register', { method: 'POST', body: JSON.stringify({ full_name: $('lms-reg-name').value, matric_no: $('lms-reg-matric').value, email: $('lms-reg-email').value, password: $('lms-reg-pass').value }) }); await loadSession(); $('lms-auth-modal').classList.add('is-hidden'); } catch (ex) { err.textContent = ex.message; err.classList.remove('is-hidden'); } });
-  $('lms-logout-btn').addEventListener('click', async () => { try { await api('/api/logout', { method: 'POST' }); } catch (e) {} currentUser = null; completed = new Set(); bestCert = null; updateUI(); $('lms-auth-modal').classList.add('is-hidden'); });
+  function setAuthLoading(form, isLoading, label) {
+    const btn = form.querySelector('button[type="submit"]');
+    form.querySelectorAll('input').forEach(el => { el.disabled = isLoading; });
+    if (!btn) return;
+    if (isLoading) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add('opacity-80', 'cursor-wait');
+      btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><svg class="w-4 h-4 animate-spin text-sky-100" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>❄️ ${label}</span></span>`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('opacity-80', 'cursor-wait');
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    }
+  }
+  $('lms-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, err = $('lms-login-err');
+    err.classList.add('is-hidden');
+    setAuthLoading(form, true, 'Signing in…');
+    try {
+      await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('lms-login-email').value, password: $('lms-login-pass').value }) });
+      markTabSession(true);
+      await loadSession();
+      $('lms-auth-modal').classList.add('is-hidden');
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove('is-hidden');
+    } finally {
+      setAuthLoading(form, false);
+    }
+  });
+  $('lms-register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, err = $('lms-reg-err');
+    err.classList.add('is-hidden');
+    setAuthLoading(form, true, 'Creating account…');
+    try {
+      await api('/api/register', { method: 'POST', body: JSON.stringify({ full_name: $('lms-reg-name').value, matric_no: $('lms-reg-matric').value, email: $('lms-reg-email').value, password: $('lms-reg-pass').value }) });
+      markTabSession(true);
+      await loadSession();
+      $('lms-auth-modal').classList.add('is-hidden');
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove('is-hidden');
+    } finally {
+      setAuthLoading(form, false);
+    }
+  });
+  $('lms-logout-btn').addEventListener('click', () => signOut('', false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    ['lms-auth-modal', 'lms-cert-modal', 'lms-exam-modal'].forEach(id => { const el = $(id); if (el && !el.classList.contains('is-hidden')) el.classList.add('is-hidden'); });
+  });
   $('lms-checklist-toggle').addEventListener('click', () => { const p = $('lms-checklist-panel'); p.classList.toggle('is-hidden'); $('lms-checklist-toggle').textContent = p.classList.contains('is-hidden') ? 'Checklist ▼' : 'Checklist ▲'; });
   $('lms-next-step-btn').addEventListener('click', () => { const btn = document.querySelector(`.nav-btn[data-tab="${$('lms-next-step-btn').dataset.targetTab || 'notes'}"]`); if (btn) btn.click(); });
   const replayBtn = $('guide-replay-tour'); if (replayBtn) replayBtn.addEventListener('click', () => { const tb = $('tour-btn'); if (tb) tb.click(); });
@@ -4402,8 +4591,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(currentUser.full_name, W / 2, 395);
     ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(300, 432); ctx.lineTo(900, 432); ctx.stroke();
-    ctx.fillStyle = '#475569'; ctx.font = '700 18px "JetBrains Mono", monospace';
-    ctx.fillText(`Student ID: ${currentUser.matric_no}`, W / 2, 464);
+
 
     // Achievement text (no old header, no "25-Question")
     ctx.fillStyle = '#334155'; ctx.font = '500 19px Inter, system-ui, sans-serif';
@@ -4461,9 +4649,12 @@ document.addEventListener('DOMContentLoaded', function () {
   $('lms-res-cert-btn').addEventListener('click', () => { $('lms-exam-modal').classList.add('is-hidden'); openCertificate(); });
   $('lms-cert-close').addEventListener('click', () => $('lms-cert-modal').classList.add('is-hidden'));
   $('lms-cert-download').addEventListener('click', () => { const a = document.createElement('a'); a.download = `CryoMilk-Certificate-${currentUser.matric_no}.png`; a.href = $('lms-cert-canvas').toDataURL('image/png'); a.click(); });
-  $('lms-cert-print').addEventListener('click', () => { const dataUrl = $('lms-cert-canvas').toDataURL('image/png'); const w = window.open('', '_blank'); if (!w) return; w.document.write(`<html><head><title>CryoMilk Certificate</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}img{max-width:100%;height:auto}@media print{@page{size:landscape;margin:0}}</style></head><body><img src="${dataUrl}" onload="window.print()"/></body></html>`); w.document.close(); });
+  $('lms-cert-print').addEventListener('click', () => { const dataUrl = $('lms-cert-canvas').toDataURL('image/png'); const w = window.open('', '_blank'); if (!w) return; w.document.write(`<html><head><title>CryoMilk Certificate</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}img{max-width:100%;height:auto}@media print{@page{size:landscape;margin:0}}
+</style></head><body><img src="${dataUrl}" onload="window.print()"/></body></html>`); w.document.close(); });
   loadSession();
 })();
 </script>
+
+
 </body>
 </html>
