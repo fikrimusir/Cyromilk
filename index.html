@@ -4464,8 +4464,12 @@ document.addEventListener('DOMContentLoaded', function () {
     err.classList.add('is-hidden');
     setAuthLoading(form, true, 'Signing in…');
     try {
-      await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('lms-login-email').value, password: $('lms-login-pass').value }) });
+      const loginData = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('lms-login-email').value, password: $('lms-login-pass').value }) });
       markTabSession(true);
+      if (loginData && loginData.user && loginData.user.role === 'admin') {
+        window.location.replace('/admin.html');
+        return;
+      }
       await loadSession();
       $('lms-auth-modal').classList.add('is-hidden');
     } catch (ex) {
