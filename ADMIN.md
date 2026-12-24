@@ -29,8 +29,9 @@ Admin accounts are excluded from student counts, the student register, and atten
 ## 3. Admin page
 
 - `/admin.html` has its own sign-in form. Only accounts with `role = 'admin'` can sign in or call `/api/admin/*`.
+- Signing in with an admin account on the student page redirects straight to `/admin.html`.
 - Every admin request re-checks the role from the database, so removing the role takes effect immediately.
-- The account menu on the student site shows an "Open Admin Monitoring" link for admin accounts.
+- The account menu on the student site still shows an "Open Admin Monitoring" link when an admin session is active there.
 - The Cold Room theme toggle is stored in `localStorage` under `cryomilkAdminTheme`.
 
 ## 4. Data definitions
