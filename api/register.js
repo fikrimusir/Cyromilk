@@ -31,7 +31,8 @@ module.exports = async function handler(req, res) {
       id: result.insertId,
       full_name: cleanName,
       matric_no: cleanMatric,
-      email: cleanEmail
+      email: cleanEmail,
+      role: 'student'
     };
 
     setAuthCookie(res, user);

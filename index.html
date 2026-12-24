@@ -4236,6 +4236,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div id="lms-auth-logged-in" class="is-hidden space-y-4">
       <div><span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">● Signed In</span><h3 id="lms-profile-name" class="text-lg font-extrabold text-slate-900 mt-0.5"></h3><p id="lms-profile-meta" class="text-xs font-mono text-slate-500"></p></div>
       <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-xs space-y-1"><p class="font-bold text-sky-900">Your progress is automatically saved.</p><p id="lms-profile-cert-status" class="text-sky-700"></p></div>
+      <a id="lms-admin-link" href="/admin.html" class="is-hidden block text-center py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-200 font-bold text-xs">Open Admin Monitoring</a>
       <div class="flex gap-2"><button type="button" id="lms-profile-cert-btn" class="is-hidden flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">🏅 Open Certificate</button><button type="button" id="lms-logout-btn" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Log Out</button></div>
     </div>
   </div>
@@ -4342,6 +4343,8 @@ document.addEventListener('DOMContentLoaded', function () {
       authBtn.setAttribute('aria-label', 'Sign In / Sign Up');
       $('lms-auth-logged-out').classList.remove('is-hidden'); $('lms-auth-logged-in').classList.add('is-hidden');
     }
+    const adminLink = $('lms-admin-link');
+    if (adminLink) adminLink.classList.toggle('is-hidden', !(currentUser && currentUser.role === 'admin'));
     const doneCount = MILESTONES.filter(m => completed.has(m.key)).length;
     const pct = Math.round((doneCount / MILESTONES.length) * 100);
     $('lms-prog-fill').style.width = `${pct}%`;

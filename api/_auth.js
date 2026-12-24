@@ -44,4 +44,21 @@ function getAuthUser(req) {
   }
 }
 
-module.exports = { setAuthCookie, clearAuthCookie, getAuthUser };
+// Record activity at most once per 5 minutes per user. Errors are logged but
+// never block the request that triggered the update.
+async function markActivity(userId) {
+  try {
+    const { getPool } = require('./_db');
+    await getPool().execute(
+      `UPDATE users
+       SET last_seen_at = NOW()
+       WHERE id = ?
+         AND (last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL 5 MINUTE)`,
+      [userId]
+    );
+  } catch (err) {
+    console.error('Activity update error:', err);
+  }
+}
+
+module.exports = { setAuthCookie, clearAuthCookie, getAuthUser, markActivity };

@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { getPool } = require('./_db');
-const { setAuthCookie } = require('./_auth');
+const { setAuthCookie, markActivity } = require('./_auth');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
   try {
     const pool = getPool();
     const [rows] = await pool.execute(
-      'SELECT id, full_name, matric_no, email, password_hash FROM users WHERE email = ? LIMIT 1',
+      'SELECT id, full_name, matric_no, email, password_hash, role FROM users WHERE email = ? LIMIT 1',
       [String(email).trim().toLowerCase()]
     );
 
@@ -33,10 +33,12 @@ module.exports = async function handler(req, res) {
       id: row.id,
       full_name: row.full_name,
       matric_no: row.matric_no,
-      email: row.email
+      email: row.email,
+      role: row.role || 'student'
     };
 
     setAuthCookie(res, user);
+    await markActivity(row.id);
     return res.status(200).json({ user });
   } catch (err) {
     console.error('Login error:', err);
