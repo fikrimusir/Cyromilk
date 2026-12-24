@@ -145,16 +145,26 @@
     return data;
   }
 
-  /* Theme */
+  /* Theme (synced with index.html via cryoColdRoom) */
+
+  function updateThemeButtonUI(isDark) {
+    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      btn.title = isDark ? 'Switch to light mode' : 'Switch to Cold Room dark mode';
+      const icon = btn.querySelector('.cold-icon');
+      const label = btn.querySelector('.cold-label');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      if (label) label.textContent = isDark ? 'Light Lab' : 'Cold Room';
+    });
+  }
 
   function setTheme(theme, persist) {
     const isDark = theme === 'dark';
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
-      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    });
+    updateThemeButtonUI(isDark);
     if (persist) {
       try {
+        localStorage.setItem('cryoColdRoom', isDark ? '1' : '0');
         localStorage.setItem('cryomilkAdminTheme', isDark ? 'dark' : 'light');
       } catch (err) {}
     }
@@ -162,22 +172,10 @@
 
   function syncThemeButtons() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
-      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    });
+    updateThemeButtonUI(isDark);
   }
 
   /* View switching */
-
-  function setLoginBusy(isBusy) {
-    const form = $('login-form');
-    const button = $('login-submit');
-    form.querySelectorAll('input, button').forEach(el => {
-      el.disabled = isBusy;
-    });
-    form.setAttribute('aria-busy', isBusy ? 'true' : 'false');
-    button.textContent = isBusy ? 'Signing in...' : 'Sign in';
-  }
 
   function resetDashboard() {
     if (searchTimer) {
@@ -213,61 +211,54 @@
     $('toolbar-error').textContent = '';
     $('clear-filters-btn').classList.add('is-hidden');
     $('refresh-btn').disabled = false;
-    $('refresh-btn').textContent = 'Refresh data';
+    $('refresh-btn').textContent = '↻ Refresh data';
     $('export-btn').disabled = false;
-    $('export-btn').textContent = 'Export CSV';
+    $('export-btn').textContent = '⬇ Export CSV';
   }
 
-  function showLogin(notice) {
-    state.view = 'login';
+  function showAuthGate(title, message) {
+    state.view = 'gate';
     state.user = null;
     closeDetail();
     $('app-view').classList.add('is-hidden');
-    $('login-view').classList.remove('is-hidden');
     $('topbar-admin').classList.add('is-hidden');
     $('topbar-admin').textContent = '';
     $('topbar-lab-link').classList.add('is-hidden');
     $('signout-btn').classList.add('is-hidden');
     $('signout-btn').disabled = false;
-    $('login-error').hidden = true;
-    $('login-error').textContent = '';
-    setLoginBusy(false);
-    const noticeEl = $('login-notice');
-    const message = notice || '';
-    noticeEl.textContent = message;
-    noticeEl.hidden = !message;
-    document.title = 'CryoMilk Admin: Sign in';
+    if ($('auth-gate-title')) $('auth-gate-title').textContent = title || 'Access restricted';
+    if ($('auth-gate-message')) {
+      $('auth-gate-message').textContent =
+        message || 'Sign in with an admin account on the CryoMilk main page to view student monitoring.';
+    }
+    if ($('auth-gate')) $('auth-gate').classList.remove('is-hidden');
+    document.title = 'CryoMilk Admin: Access Restricted';
   }
 
   function showApp(user) {
     state.view = 'app';
     state.user = user;
-    $('login-view').classList.add('is-hidden');
+    if ($('auth-gate')) $('auth-gate').classList.add('is-hidden');
     $('app-view').classList.remove('is-hidden');
     $('topbar-admin').textContent = user.full_name;
     $('topbar-admin').title = `${user.full_name} (${user.email})`;
     $('topbar-admin').classList.remove('is-hidden');
     $('topbar-lab-link').classList.remove('is-hidden');
     $('signout-btn').classList.remove('is-hidden');
-    $('login-notice').hidden = true;
     document.title = 'CryoMilk Admin: Student Monitoring';
-  }
-
-  function focusLoginEmail() {
-    try {
-      $('login-email').focus();
-    } catch (err) {}
   }
 
   function handleAuthFailure(error) {
     if (!error || (error.status !== 401 && error.status !== 403)) return false;
-    if (state.view === 'login') return true;
     resetDashboard();
-    const message = error.status === 403
-      ? 'This account does not have admin access. Sign in with an admin account.'
-      : 'Your admin session has ended. Sign in again to continue.';
-    showLogin(message);
-    focusLoginEmail();
+    if (error.status === 401) {
+      window.location.replace('/');
+      return true;
+    }
+    showAuthGate(
+      'Admin access required',
+      'This account does not have admin access. Sign in with an admin account on the CryoMilk main page.'
+    );
     return true;
   }
 
@@ -277,7 +268,7 @@
     const button = $('refresh-btn');
     const busy = state.overviewBusy || state.studentsBusy;
     button.disabled = busy;
-    button.textContent = busy ? 'Refreshing...' : 'Refresh data';
+    button.textContent = busy ? 'Refreshing...' : '↻ Refresh data';
   }
 
   function updateUpdatedAt() {
@@ -825,7 +816,7 @@
       errorEl.hidden = false;
     } finally {
       button.disabled = false;
-      button.textContent = 'Export CSV';
+      button.textContent = '⬇ Export CSV';
     }
   }
 
@@ -955,52 +946,13 @@
     }
   }
 
-  /* Login and sign out */
-
-  async function handleLoginSubmit(event) {
-    event.preventDefault();
-    const errorEl = $('login-error');
-    const noticeEl = $('login-notice');
-    errorEl.hidden = true;
-    errorEl.textContent = '';
-    noticeEl.hidden = true;
-
-    const email = $('login-email').value.trim();
-    const password = $('login-password').value;
-    if (!email || !password) {
-      errorEl.textContent = 'Enter your email and password.';
-      errorEl.hidden = false;
-      if (!email) $('login-email').focus();
-      else $('login-password').focus();
-      return;
-    }
-
-    setLoginBusy(true);
-    let loginFailed = false;
-    try {
-      const data = await apiJson('/api/admin/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password })
-      });
-      $('login-password').value = '';
-      resetDashboard();
-      showApp(data.user);
-      await refreshAll();
-    } catch (error) {
-      errorEl.textContent = error.message || 'Sign-in failed.';
-      errorEl.hidden = false;
-      loginFailed = true;
-    } finally {
-      setLoginBusy(false);
-      if (loginFailed) {
-        $('login-password').focus();
-        $('login-password').select();
-      }
-    }
-  }
+  /* Sign out */
 
   async function handleSignOut() {
     $('signout-btn').disabled = true;
+    try {
+      sessionStorage.removeItem('cryoSessionActive');
+    } catch (err) {}
     try {
       await fetch('/api/logout', {
         method: 'POST',
@@ -1008,9 +960,7 @@
         headers: { 'Content-Type': 'application/json' }
       });
     } catch (err) {}
-    resetDashboard();
-    showLogin('You have been signed out.');
-    focusLoginEmail();
+    window.location.replace('/');
   }
 
   /* Events */
@@ -1023,7 +973,6 @@
       });
     });
 
-    $('login-form').addEventListener('submit', handleLoginSubmit);
     $('signout-btn').addEventListener('click', handleSignOut);
     $('refresh-btn').addEventListener('click', () => {
       if (state.overviewBusy || state.studentsBusy) return;
@@ -1155,14 +1104,20 @@
         await refreshAll();
         return;
       }
-      showLogin('');
+      window.location.replace('/');
     } catch (error) {
-      if (error.status === 403) {
-        showLogin('This browser is signed in with a student account. Sign in with an admin account to continue.');
-      } else if (error.status === 401) {
-        showLogin('');
+      if (error.status === 401) {
+        window.location.replace('/');
+      } else if (error.status === 403) {
+        showAuthGate(
+          'Admin access required',
+          'This browser is signed in with a student account. Sign out and sign in with an admin account on the CryoMilk main page.'
+        );
       } else {
-        showLogin('Could not check your admin session. Please sign in.');
+        showAuthGate(
+          'Session check failed',
+          'Could not verify your admin session. Please return to the CryoMilk main page and try again.'
+        );
       }
     }
   }

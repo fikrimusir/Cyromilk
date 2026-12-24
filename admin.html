@@ -7,7 +7,9 @@
   <title>CryoMilk Admin: Student Monitoring</title>
   <script>
     try {
-      if (localStorage.getItem('cryomilkAdminTheme') === 'dark') {
+      const savedCold = localStorage.getItem('cryoColdRoom');
+      const legacyAdmin = localStorage.getItem('cryomilkAdminTheme');
+      if (savedCold === '1' || (savedCold === null && legacyAdmin === 'dark')) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
     } catch (e) {}
@@ -24,56 +26,59 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" aria-label="CryoMilk home">
-        <span class="brand-name">CryoMilk</span>
-        <span class="brand-sub">Monitoring</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l-3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title-row">
+            <span class="brand-name">CryoMilk</span>
+            <span class="brand-badge">FSD46803</span>
+          </span>
+          <span class="brand-sub">Student Monitoring • Read-Only</span>
+        </span>
       </a>
+
       <nav class="topbar-actions" aria-label="Admin actions">
-        <button type="button" class="btn btn-quiet js-theme-toggle" aria-pressed="false" title="Toggle Cold Room dark mode">Cold Room</button>
+        <a id="topbar-lab-link" class="btn btn-quiet is-hidden" href="/">❄️ Student Lab</a>
         <span id="topbar-admin" class="topbar-admin is-hidden"></span>
-        <a id="topbar-lab-link" class="btn btn-quiet is-hidden" href="/">Student lab</a>
-        <button type="button" id="signout-btn" class="btn btn-quiet is-hidden">Sign out</button>
+        <button type="button" id="signout-btn" class="btn btn-signout is-hidden">Log Out</button>
+        <button type="button" class="btn btn-cold-room js-theme-toggle" aria-pressed="false" title="Switch to Cold Room dark mode">
+          <span class="cold-icon" aria-hidden="true">🌙</span>
+          <span class="cold-label">Cold Room</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <main id="main" class="page">
-    <section id="login-view" class="login-view" aria-labelledby="login-title">
-      <div class="login-card">
-        <h1 id="login-title">Admin sign in</h1>
-        <p class="login-lead">Sign in with an admin account to view registered students, milestone progress, and assessment results.</p>
-        <p id="login-notice" class="form-notice" role="status" hidden></p>
-        <form id="login-form">
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input id="login-email" name="email" type="email" autocomplete="username" required />
-          </div>
-          <div class="field">
-            <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
-          </div>
-          <p id="login-error" class="form-error" role="alert" hidden></p>
-          <button type="submit" id="login-submit" class="btn btn-primary btn-wide">Sign in</button>
-        </form>
-        <p class="login-foot">Students sign in on the <a href="/">CryoMilk lab page</a>.</p>
+    <section id="auth-gate" class="auth-gate is-hidden" aria-labelledby="auth-gate-title">
+      <div class="auth-gate-card">
+        <span class="hero-pill hero-pill-soft">Admin Access Required</span>
+        <h1 id="auth-gate-title">Access restricted</h1>
+        <p id="auth-gate-message" class="auth-gate-lead">Sign in with an admin account on the CryoMilk main page to view student monitoring.</p>
+        <a class="btn btn-primary btn-wide" href="/">Return to CryoMilk Sign In →</a>
       </div>
     </section>
 
     <div id="app-view" class="app-view is-hidden">
-      <div class="page-head">
-        <div>
-          <h1>Student monitoring</h1>
-          <p class="page-lead">Registered accounts, milestone completion, and assessment results in one read-only view.</p>
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <span class="hero-pill">Dairy Quality Control • Admin Monitoring</span>
+          <h1>Student Monitoring</h1>
+          <p class="page-lead">Track registered accounts, 6-step milestone completion, and official certification results in one read-only view.</p>
         </div>
         <div class="page-head-actions">
           <p id="updated-at" class="updated-at"></p>
-          <button type="button" id="refresh-btn" class="btn btn-primary">Refresh data</button>
+          <button type="button" id="refresh-btn" class="btn btn-hero">↻ Refresh data</button>
         </div>
-      </div>
+      </section>
 
       <section class="panel overview-panel" aria-labelledby="overview-title">
         <div class="section-head">
-          <h2 id="overview-title">Overview</h2>
-          <p class="section-note">All figures come from current student accounts and activity records.</p>
+          <h2 id="overview-title">📊 Overview</h2>
+          <p class="section-note">All figures come from live student accounts and activity records.</p>
         </div>
         <p id="overview-status" class="sr-only" role="status"></p>
         <div id="overview-body" class="overview-body"></div>
@@ -82,7 +87,7 @@
       <div class="split-grid">
         <section class="attention-board" aria-labelledby="attention-title">
           <div class="section-head">
-            <h2 id="attention-title">Needs attention</h2>
+            <h2 id="attention-title">⚠️ Needs attention</h2>
             <p class="section-note">Select a student name to open the full record.</p>
           </div>
           <p id="attention-status" class="sr-only" role="status"></p>
@@ -91,7 +96,7 @@
 
         <section class="panel funnel-panel" aria-labelledby="funnel-title">
           <div class="section-head">
-            <h2 id="funnel-title">Milestone completion</h2>
+            <h2 id="funnel-title">🎯 Milestone completion</h2>
             <p class="section-note">Students who completed each step</p>
           </div>
           <div id="funnel-body" class="funnel-body"></div>
@@ -100,7 +105,7 @@
 
       <section class="panel register-panel" id="register-panel" aria-labelledby="register-title">
         <div class="section-head">
-          <h2 id="register-title">Student register</h2>
+          <h2 id="register-title">🧑‍🎓 Student register</h2>
           <p class="section-note">Search and filter every registered student account.</p>
         </div>
 
@@ -135,7 +140,7 @@
             </select>
           </div>
           <div class="toolbar-actions">
-            <button type="button" id="export-btn" class="btn btn-secondary">Export CSV</button>
+            <button type="button" id="export-btn" class="btn btn-secondary">⬇ Export CSV</button>
             <button type="button" id="clear-filters-btn" class="btn btn-quiet is-hidden">Clear filters</button>
           </div>
         </div>
@@ -152,7 +157,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>CryoMilk student monitoring reads live records from the learning platform database.</p>
+    <p>CryoMilk • FSD46803 Dairy Products Technology • Student Monitoring</p>
   </footer>
 
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
@@ -162,7 +167,7 @@
           <p class="detail-label">Student record</p>
           <h2 id="detail-title">Loading record</h2>
         </div>
-        <button type="button" id="detail-close" class="btn btn-quiet" aria-label="Close student record">Close</button>
+        <button type="button" id="detail-close" class="btn btn-close-circle" aria-label="Close student record">✕</button>
       </div>
       <div id="detail-body" class="detail-body"></div>
     </div>
